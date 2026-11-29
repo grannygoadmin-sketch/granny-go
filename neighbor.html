@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Granny Go: I'd like to be a Neighbor</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#F5F1E6;color:#3A2E22;font-family:'Quicksand',sans-serif;font-weight:500;}
+  .wrap{max-width:620px;margin:0 auto;padding:40px 20px 80px;}
+  a{color:#3E5B3F;font-weight:700;text-decoration:none;}
+  h1{font-family:'Baloo 2',sans-serif;font-weight:800;color:#3E5B3F;font-size:36px;margin:20px 0 8px;}
+  .lead{color:#6B6350;line-height:1.6;margin:0 0 20px;}
+  .note{background:rgba(124,138,115,0.16);padding:14px 16px;border-radius:16px;font-size:13.5px;line-height:1.5;margin-bottom:24px;}
+  form{display:flex;flex-direction:column;gap:14px;}
+  label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px;}
+  input,select,textarea{padding:14px 18px;border-radius:16px;border:1px solid rgba(58,46,34,0.18);background:#fff;font:inherit;font-weight:600;font-size:15px;color:#3A2E22;}
+  textarea{resize:vertical;}
+  fieldset{border:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;}
+  legend{font-weight:700;font-size:14px;margin-bottom:6px;}
+  .check{flex-direction:row;align-items:flex-start;font-weight:600;font-size:14px;gap:10px;}
+  .check input{margin-top:3px;}
+  fieldset label{flex-direction:row;align-items:center;font-weight:600;font-size:14.5px;gap:10px;}
+  button{margin-top:6px;padding:16px;border:none;border-radius:999px;background:#3E5B3F;color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 18px rgba(62,91,63,.3);}
+  #form-msg{font-weight:700;color:#3E5B3F;min-height:1.4em;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="index.html">← Back to Granny Go</a>
+  <h1>I'd like to be a Neighbor</h1>
+  <p class="lead">Tell us about yourself and how you'd like to help. Set your own hourly rate, and we'll help you get started.</p>
+  <div class="note">Next, we'll ask you to complete identity and background checks. Your application isn't final until those clear. Please don't include medical details.</div>
+
+  <form id="neighbor-form">
+    <label>First name
+      <input name="first_name" required>
+    </label>
+    <label>Last name
+      <input name="last_name" required>
+    </label>
+    <label>Email
+      <input name="email" type="email" required>
+    </label>
+    <label>Phone (optional)
+      <input name="phone" type="tel">
+    </label>
+    <label>Neighbourhood
+      <input name="neighbourhood" placeholder="e.g. Midtown">
+    </label>
+    <label>First 3 characters of your postal code
+      <input name="postal_area" maxlength="3" placeholder="e.g. M4S">
+    </label>
+
+    <label class="check">
+      <input type="checkbox" name="is_18_or_older" required>
+      <span>I am 18 years of age or older.</span>
+    </label>
+
+    <label>What do you do now? (optional)
+      <input name="current_work" placeholder="e.g. work, study, retired, other">
+    </label>
+
+    <fieldset>
+      <legend>What can you offer? (tick all that apply)</legend>
+      <label><input type="checkbox" name="skills" value="companionship"> Companionship and visits</label>
+      <label><input type="checkbox" name="skills" value="tech_help"> Tech help (phone, video calls)</label>
+      <label><input type="checkbox" name="skills" value="walks"> Walks and outings</label>
+      <label><input type="checkbox" name="skills" value="games"> Board games, cards or hobbies</label>
+      <label><input type="checkbox" name="skills" value="language"> Language conversation</label>
+      <label><input type="checkbox" name="skills" value="classes"> Teaching a class or skill</label>
+    </fieldset>
+
+    <label>Languages you speak
+      <input name="languages">
+    </label>
+    <label>Your hourly rate (between $17 and $45)
+      <input name="hourly_rate" type="number" min="17" max="45" step="1" value="19" required>
+    </label>
+    <label>When are you usually available?
+      <input name="availability" placeholder="e.g. weekday afternoons, weekends">
+    </label>
+    <label>How did you hear about us?
+      <input name="how_heard">
+    </label>
+    <label>Anything else we should know?
+      <textarea name="notes" rows="3"></textarea>
+    </label>
+
+    <label class="check">
+      <input type="checkbox" name="consent" required>
+      <span>I agree to receive emails from Granny Go about the launch. I can unsubscribe at any time.</span>
+    </label>
+
+    <button type="submit">Send my application</button>
+    <p id="form-msg"></p>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script>
+  const sb = supabase.createClient('https://hlwqarknqzombffpgvpd.supabase.co', 'sb_publishable_Yi-CeouDgzcWeujXFHTOJg_oBn78vO1');
+  const form = document.getElementById('neighbor-form');
+  const msg = document.getElementById('form-msg');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.textContent = 'Sending...';
+    const f = form;
+    const skills = [...f.querySelectorAll('input[name="skills"]:checked')].map(c => c.value);
+
+    const { error } = await sb.from('neighbor_applications').insert({
+      first_name: f.first_name.value.trim(),
+      last_name: f.last_name.value.trim(),
+      email: f.email.value.trim(),
+      phone: f.phone.value.trim(),
+      neighbourhood: f.neighbourhood.value.trim(),
+      postal_area: f.postal_area.value.trim().toUpperCase().slice(0, 3),
+      is_18_or_older: f.is_18_or_older.checked,
+      current_work: f.current_work.value.trim(),
+      languages: f.languages.value.trim(),
+      skills: skills,
+      availability: f.availability.value.trim(),
+      hourly_rate: Number(f.hourly_rate.value),
+      how_heard: f.how_heard.value.trim(),
+      notes: f.notes.value.trim(),
+      consent: f.consent.checked
+    });
+
+    if (error) {
+      msg.textContent = 'Something went wrong. Please try again.';
+      console.error(error);
+      return;
+    }
+    msg.textContent = "Thanks! We'll be in touch with next steps.";
+    f.reset();
+  });
+</script>
+</body>
+</html>
