@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Granny Go: I need a companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#F5F1E6;color:#3A2E22;font-family:'Quicksand',sans-serif;font-weight:500;}
+  .wrap{max-width:620px;margin:0 auto;padding:40px 20px 80px;}
+  a{color:#3E5B3F;font-weight:700;text-decoration:none;}
+  h1{font-family:'Baloo 2',sans-serif;font-weight:800;color:#3E5B3F;font-size:36px;margin:20px 0 8px;}
+  .lead{color:#6B6350;line-height:1.6;margin:0 0 20px;}
+  .note{background:rgba(124,138,115,0.16);padding:14px 16px;border-radius:16px;font-size:13.5px;line-height:1.5;margin-bottom:24px;}
+  form{display:flex;flex-direction:column;gap:14px;}
+  label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px;}
+  input,select,textarea{padding:14px 18px;border-radius:16px;border:1px solid rgba(58,46,34,0.18);background:#fff;font:inherit;font-weight:600;font-size:15px;color:#3A2E22;}
+  textarea{resize:vertical;}
+  fieldset{border:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;}
+  legend{font-weight:700;font-size:14px;margin-bottom:6px;}
+  .check{flex-direction:row;align-items:flex-start;font-weight:600;font-size:14px;gap:10px;}
+  .check input{margin-top:3px;}
+  fieldset label{flex-direction:row;align-items:center;font-weight:600;font-size:14.5px;gap:10px;}
+  button{margin-top:6px;padding:16px;border:none;border-radius:999px;background:#D9822B;color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 18px rgba(217,130,43,.35);}
+  #form-msg{font-weight:700;color:#3E5B3F;min-height:1.4em;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="index.html">← Back to Granny Go</a>
+  <h1>I need a companion</h1>
+  <p class="lead">Tell us a little about who the visits are for. We'll contact you when Granny Go is live near you.</p>
+  <div class="note">Please don't include medical details. We only use this information to contact you and match you safely.</div>
+
+  <form id="family-form">
+    <label>Your first name
+      <input name="first_name" required>
+    </label>
+    <label>Your last name
+      <input name="last_name" required>
+    </label>
+    <label>Email
+      <input name="email" type="email" required>
+    </label>
+    <label>Phone (optional)
+      <input name="phone" type="tel">
+    </label>
+    <label>Neighbourhood
+      <input name="neighbourhood" placeholder="e.g. North York">
+    </label>
+    <label>First 3 characters of your postal code
+      <input name="postal_area" maxlength="3" placeholder="e.g. M2N">
+    </label>
+
+    <label>Who is the visit for?
+      <select name="visit_for" required>
+        <option value="" disabled selected>Choose one</option>
+        <option value="myself">Myself</option>
+        <option value="parent">My parent</option>
+        <option value="grandparent">My grandparent</option>
+        <option value="other_person">Someone else</option>
+      </select>
+    </label>
+    <label>Their first name (optional)
+      <input name="recipient_first_name">
+    </label>
+    <label>Age range of the person receiving visits
+      <select name="senior_age_range" required>
+        <option value="" disabled selected>Choose one</option>
+        <option value="under_65">Under 65</option>
+        <option value="65_74">65 to 74</option>
+        <option value="75_84">75 to 84</option>
+        <option value="85_plus">85 or older</option>
+        <option value="not_sure">Not sure</option>
+      </select>
+    </label>
+
+    <fieldset>
+      <legend>What would you like help with? (tick all that apply)</legend>
+      <label><input type="checkbox" name="interests" value="companionship"> Companionship and regular visits</label>
+      <label><input type="checkbox" name="interests" value="tech_help"> Tech help (phone, video calls)</label>
+      <label><input type="checkbox" name="interests" value="walks"> Walks and outings</label>
+      <label><input type="checkbox" name="interests" value="games"> Board games, cards or hobbies</label>
+      <label><input type="checkbox" name="interests" value="language"> Language conversation</label>
+    </fieldset>
+
+    <label>Preferred languages (optional)
+      <input name="languages">
+    </label>
+    <label>Which option interests you?
+      <select name="plan_interest">
+        <option value="not_sure">Not sure yet</option>
+        <option value="pay_as_you_go">Pay as you go</option>
+        <option value="connect_plan">Connect Plan</option>
+      </select>
+    </label>
+    <label>Anything else we should know?
+      <textarea name="notes" rows="3"></textarea>
+    </label>
+
+    <label class="check">
+      <input type="checkbox" name="consent" required>
+      <span>I agree to receive emails from Granny Go about the launch. I can unsubscribe at any time.</span>
+    </label>
+
+    <button type="submit">Send my request</button>
+    <p id="form-msg"></p>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script>
+  const sb = supabase.createClient('https://hlwqarknqzombffpgvpd.supabase.co', 'sb_publishable_Yi-CeouDgzcWeujXFHTOJg_oBn78vO1');
+  const form = document.getElementById('family-form');
+  const msg = document.getElementById('form-msg');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.textContent = 'Sending...';
+    const f = form;
+    const interests = [...f.querySelectorAll('input[name="interests"]:checked')].map(c => c.value);
+
+    const { error } = await sb.from('family_requests').insert({
+      first_name: f.first_name.value.trim(),
+      last_name: f.last_name.value.trim(),
+      email: f.email.value.trim(),
+      phone: f.phone.value.trim(),
+      neighbourhood: f.neighbourhood.value.trim(),
+      postal_area: f.postal_area.value.trim().toUpperCase().slice(0, 3),
+      visit_for: f.visit_for.value,
+      recipient_first_name: f.recipient_first_name.value.trim(),
+      senior_age_range: f.senior_age_range.value,
+      interests: interests,
+      languages: f.languages.value.trim(),
+      plan_interest: f.plan_interest.value,
+      notes: f.notes.value.trim(),
+      consent: f.consent.checked
+    });
+
+    if (error) {
+      msg.textContent = 'Something went wrong. Please try again.';
+      console.error(error);
+      return;
+    }
+    msg.textContent = "Thanks! We'll be in touch when we launch near you.";
+    f.reset();
+  });
+</script>
+</body>
+</html>
