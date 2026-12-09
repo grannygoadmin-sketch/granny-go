@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Granny Go works</title>
+<meta name="description" content="How Granny Go works for families and Neighbors: companionship, errands, Hangout Ideas, screening and pricing.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#F5F1E6;--paper-2:#EDE6D2;--forest:#3E5B3F;--peach:#E7A576;--peach-dark:#D9822B;--sage:#7C8A73;--sage-dark:#5C6E54;--ink:#3A2E22;--ink-soft:#6B6350;--line:rgba(58,46,34,0.12);}
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Quicksand',sans-serif;font-weight:500;line-height:1.6;}
+  h1,h2,h3{font-family:'Baloo 2',sans-serif;font-weight:800;margin:0;color:var(--forest);}
+  a{color:inherit;text-decoration:none;}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px;}
+  section{padding:64px 0;scroll-margin-top:90px;}
+  .tag{display:inline-block;font-size:13px;font-weight:800;color:var(--forest);background:rgba(62,91,63,0.12);padding:7px 16px;border-radius:999px;margin-bottom:14px;}
+  .head{max-width:640px;margin-bottom:34px;}
+  .head h2{font-size:36px;margin-bottom:10px;}
+  .head p{color:var(--ink-soft);margin:0;font-size:16.5px;}
+
+  /* navigation */
+  nav{position:sticky;top:0;z-index:50;background:rgba(245,241,230,0.96);border-bottom:1px solid var(--line);}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;max-width:1040px;margin:0 auto;}
+  .logo{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px;color:var(--forest);display:flex;align-items:center;gap:8px;}
+  .logo .dot{width:10px;height:10px;border-radius:50%;background:var(--peach-dark);}
+  .nav-links{display:flex;gap:22px;font-weight:700;font-size:14.5px;color:var(--ink-soft);flex-wrap:wrap;}
+  .nav-links a:hover,.nav-links a[aria-current="page"]{color:var(--forest);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 26px;border-radius:999px;font-weight:800;font-size:15px;transition:transform .15s ease;}
+  .btn:hover{transform:translateY(-2px);}
+  .btn-peach{background:var(--peach-dark);color:#fff;box-shadow:0 8px 18px rgba(217,130,43,.35);}
+  .btn-forest{background:var(--forest);color:#fff;box-shadow:0 8px 18px rgba(62,91,63,.3);}
+  .btn-small{padding:10px 18px;font-size:13.5px;}
+  .btn-light{background:#fff;color:var(--forest);}
+
+  /* hero */
+  .hero{padding:72px 0 40px;}
+  .hero h1{font-size:52px;line-height:1.05;margin-bottom:16px;}
+  .hero h1 em{font-style:normal;color:var(--peach-dark);}
+  .hero p{font-size:18px;color:var(--ink-soft);max-width:620px;margin:0 0 26px;}
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap;}
+
+  /* family paths */
+  .paths{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .path{background:#fff;border-radius:26px;padding:28px 26px;box-shadow:0 8px 22px rgba(58,46,34,0.08);display:flex;flex-direction:column;}
+  .path h3{font-size:24px;margin-bottom:8px;}
+  .path .sub{font-size:14.5px;color:var(--ink-soft);margin-bottom:16px;}
+  .path ol{margin:0 0 20px;padding-left:20px;font-size:14.5px;color:var(--ink);}
+  .path li{margin-bottom:8px;}
+  .path .btn{margin-top:auto;align-self:flex-start;}
+
+  /* neighbor steps */
+  .band{background:var(--forest);color:#F3F1E4;}
+  .band h2,.band h3{color:#F3F1E4;}
+  .band .head p{color:#CFDACB;}
+  .band .tag{background:rgba(231,165,118,0.2);color:var(--peach);}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  .step{background:rgba(255,255,255,0.08);border-radius:22px;padding:24px 22px;}
+  .num{width:36px;height:36px;border-radius:50%;background:var(--peach);color:var(--forest);display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:17px;margin-bottom:14px;}
+  .step h3{font-size:19px;margin-bottom:6px;}
+  .step p{margin:0;font-size:14.5px;color:#D7E1D2;}
+
+  /* screening */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  .card{background:#fff;border-radius:24px;padding:28px 26px;box-shadow:0 8px 22px rgba(58,46,34,0.08);}
+  .card h3{font-size:22px;margin-bottom:12px;}
+  .card ul{margin:0;padding-left:20px;font-size:15px;}
+  .card li{margin-bottom:8px;}
+  .card.soft{background:var(--paper-2);box-shadow:none;}
+  .note{font-size:13.5px;color:var(--ink-soft);margin-top:14px;}
+
+  /* pricing summary */
+  .price-box{background:#fff;border-radius:26px;padding:30px 32px;box-shadow:0 8px 22px rgba(58,46,34,0.08);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;}
+  .price-box p{margin:0;font-size:16px;color:var(--ink-soft);max-width:560px;}
+  .price-box strong{color:var(--forest);}
+
+  /* closing */
+  .closing{text-align:center;padding:72px 0;background:linear-gradient(150deg,var(--peach) 0%,#E0955C 55%,var(--sage) 130%);color:var(--forest);}
+  .closing h2{font-size:40px;margin-bottom:12px;color:var(--forest);}
+  .closing p{font-size:17px;max-width:520px;margin:0 auto 26px;font-weight:600;}
+  .closing .cta-row{justify-content:center;}
+
+  footer{background:var(--forest);color:#CFDACB;padding:40px 0 32px;font-size:14px;}
+  .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center;}
+  .foot a{margin-left:18px;font-weight:700;color:#F3F1E4;}
+  .foot a:hover{color:var(--peach);}
+  .foot .logo{color:#F3F1E4;}
+
+  @media(max-width:900px){
+    .nav-links{display:none;}
+    .hero h1{font-size:38px;}
+    .paths,.steps,.two{grid-template-columns:1fr;}
+    .head h2{font-size:30px;}
+    .closing h2{font-size:30px;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="dot"></span>Granny Go</a>
+    <div class="nav-links">
+      <a href="how-it-works.html" aria-current="page">How it works</a>
+      <a href="meet-the-neighbors.html">Meet the Neighbors</a>
+      <a href="hangout-ideas.html">Hangout Ideas</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+    </div>
+    <a href="family.html" class="btn btn-peach btn-small">Join</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">How it works</span>
+    <h1>Two ways to join.<br><em>One neighbourhood.</em></h1>
+    <p>Granny Go connects older adults and their families with friendly, screened Neighbors for companionship, errands and shared activities.</p>
+    <div class="cta-row">
+      <a href="family.html" class="btn btn-peach">Find a Neighbor</a>
+      <a href="neighbor.html" class="btn btn-forest">Become a Neighbor</a>
+    </div>
+  </div>
+</header>
+
+<section id="families">
+  <div class="wrap">
+    <div class="head">
+      <span class="tag">For families</span>
+      <h2>Find a Neighbor</h2>
+      <p>Start with what you need. You'll see Neighbors who offer it, with their total price, before you book.</p>
+    </div>
+    <div class="paths">
+      <div class="path">
+        <h3>Companion</h3>
+        <div class="sub">Time together, at home or out and about.</div>
+        <ol>
+          <li><strong>At home:</strong> conversation, games, tea or tech help.</li>
+          <li><strong>Out together:</strong> a walk, a café, shopping for groceries together, or going along to a hospital or medical appointment for company.</li>
+          <li>Choose a Neighbor, see the total, and book one visit or a regular weekly plan.</li>
+        </ol>
+        <a href="family.html" class="btn btn-forest btn-small">Find a companion</a>
+      </div>
+      <div class="path">
+        <h3>Errands</h3>
+        <div class="sub">A task done for you, on foot or by transit.</div>
+        <ol>
+          <li>Pickups, drop-offs and everyday tasks.</li>
+          <li>Medical pickups, such as prescriptions, aren't included.</li>
+          <li>Choose a Neighbor, see the total, and receive a summary after the errand.</li>
+        </ol>
+        <a href="family.html" class="btn btn-forest btn-small">Book an errand</a>
+      </div>
+      <div class="path">
+        <h3>Hangout Ideas</h3>
+        <div class="sub">Pre-planned activities at a fixed price.</div>
+        <ol>
+          <li>Browse ideas suggested by our Neighbors.</li>
+          <li>Check the date, place and price.</li>
+          <li>Book it and meet your Neighbor there.</li>
+        </ol>
+        <a href="hangout-ideas.html" class="btn btn-forest btn-small">See Hangout Ideas</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="neighbors" class="band">
+  <div class="wrap">
+    <div class="head">
+      <span class="tag">For Neighbors</span>
+      <h2>Share your time and skills</h2>
+      <p>Neighbors are people aged 18 and over who want to spend time with someone in their community. You set your own rate and choose what you offer.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>Apply</h3>
+        <p>Tell us about yourself, your skills, your availability and the rate you'd like to set.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>Get screened</h3>
+        <p>Confirm your identity and complete the background checks. Your profile goes live only once they clear.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>Build your profile</h3>
+        <p>Add your languages, interests and a photo you're happy to share. Set your hourly rate within our range.</p>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <h3>Get booked</h3>
+        <p>Accept visits that suit you, or pitch a Hangout Idea for families to discover.</p>
+      </div>
+    </div>
+    <div class="cta-row" style="margin-top:34px;">
+      <a href="neighbor.html" class="btn btn-peach">Become a Neighbor</a>
+    </div>
+  </div>
+</section>
+
+<section id="screening">
+  <div class="wrap">
+    <div class="head">
+      <span class="tag">Safety</span>
+      <h2>How we screen Neighbors</h2>
+      <p>Screening reduces risk. It can't remove it entirely, so we also ask families to stay involved in their loved one's care.</p>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h3>What we check</h3>
+        <ul>
+          <li>Identity verification, using a government-issued ID</li>
+          <li>A Vulnerable Sector Check through Toronto Police or the local police service</li>
+          <li>An interview with our team</li>
+          <li>Two references, at least one from outside the family</li>
+        </ul>
+        <p class="note">Some checks take several weeks to process, so new Neighbors may start after they clear.</p>
+      </div>
+      <div class="card soft">
+        <h3>What we don't provide</h3>
+        <ul>
+          <li>Medical care or nursing</li>
+          <li>Personal care, such as bathing or dressing</li>
+          <li>Medication support</li>
+          <li>Physical lifting or transfers</li>
+          <li>Speaking for you, or making medical decisions, during an appointment</li>
+        </ul>
+        <p class="note">If someone needs medical or personal care, please contact a licensed provider. In an emergency, call 911.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing-summary">
+  <div class="wrap">
+    <div class="price-box">
+      <p><strong>Simple, clear pricing.</strong> Each Neighbor sets their own hourly rate. You see the total before you book, including our $9 platform fee. Most visits start from $28 per hour.</p>
+      <a href="pricing.html" class="btn btn-forest">See full pricing</a>
+    </div>
+  </div>
+</section>
+
+<section class="closing">
+  <div class="wrap">
+    <h2>Ready to get started?</h2>
+    <p>Tell us what you're looking for, or share what you'd like to offer. We'll be in touch when Granny Go is live in your neighbourhood.</p>
+    <div class="cta-row">
+      <a href="family.html" class="btn btn-forest">Find a Neighbor</a>
+      <a href="neighbor.html" class="btn btn-light">Become a Neighbor</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div class="logo"><span class="dot"></span>Granny Go</div>
+    <div>
+      <a href="faq.html">FAQ</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    <div>© 2026 Granny Go · Toronto, Canada · Working name, subject to trademark clearance</div>
+  </div>
+</footer>
+
+</body>
+</html>
