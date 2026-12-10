@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find a Neighbor | Granny Go</title>
+<meta name="description" content="Choose what you need today and see which Neighbors are available. Sign up only when you're ready to book.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#F5F1E6;--paper-2:#EDE6D2;--forest:#3E5B3F;--peach:#E7A576;--peach-dark:#D9822B;--sage:#7C8A73;--ink:#3A2E22;--ink-soft:#6B6350;--line:rgba(58,46,34,0.14);}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Quicksand',sans-serif;font-weight:500;line-height:1.55;}
+  h1,h2,h3{font-family:'Baloo 2',sans-serif;font-weight:800;margin:0;color:var(--forest);}
+  a{color:inherit;text-decoration:none;}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 20px;}
+
+  /* navigation */
+  nav{position:sticky;top:0;z-index:50;background:rgba(245,241,230,0.96);border-bottom:1px solid var(--line);}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;max-width:1140px;margin:0 auto;}
+  .logo{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px;color:var(--forest);display:flex;align-items:center;gap:8px;}
+  .logo .dot{width:10px;height:10px;border-radius:50%;background:var(--peach-dark);}
+  .nav-links{display:flex;gap:22px;font-weight:700;font-size:14.5px;color:var(--ink-soft);flex-wrap:wrap;}
+  .nav-links a:hover,.nav-links a[aria-current="page"]{color:var(--forest);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 24px;border-radius:999px;font-weight:800;font-size:15px;border:none;cursor:pointer;font-family:inherit;transition:transform .15s ease;}
+  .btn:hover{transform:translateY(-2px);}
+  .btn-peach{background:var(--peach-dark);color:#fff;box-shadow:0 8px 18px rgba(217,130,43,.35);}
+  .btn-forest{background:var(--forest);color:#fff;box-shadow:0 8px 18px rgba(62,91,63,.3);}
+  .btn-ghost{background:transparent;color:var(--forest);border:2px solid var(--forest);}
+  .btn-small{padding:9px 16px;font-size:13.5px;}
+
+  /* hero */
+  .hero{padding:48px 0 28px;}
+  .hero h1{font-size:44px;line-height:1.05;margin-bottom:12px;}
+  .hero h1 em{font-style:normal;color:var(--peach-dark);}
+  .hero p{font-size:17px;color:var(--ink-soft);max-width:640px;margin:0;}
+
+  /* layout */
+  .layout{display:grid;grid-template-columns:300px 1fr;gap:28px;padding-bottom:70px;align-items:start;}
+  .filters{background:#fff;border-radius:24px;padding:24px;box-shadow:0 8px 22px rgba(58,46,34,0.08);position:sticky;top:90px;}
+  .filters h2{font-size:22px;margin-bottom:4px;}
+  .filters .lead{font-size:13.5px;color:var(--ink-soft);margin:0 0 16px;}
+  .group{border-top:1px solid var(--line);padding:16px 0;}
+  .group:first-of-type{border-top:none;padding-top:0;}
+  .group-title{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:16px;color:var(--forest);margin-bottom:8px;}
+
+  /* dropdown for each task group */
+  .dd{border:1px solid var(--line);border-radius:16px;margin-bottom:10px;background:#fff;}
+  .dd summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:15px;color:var(--ink);}
+  .dd summary::-webkit-details-marker{display:none;}
+  .dd summary::after{content:'▾';color:var(--peach-dark);font-size:14px;}
+  .dd[open] summary::after{content:'▴';}
+  .dd[open] summary{border-bottom:1px solid var(--line);}
+  .dd-count{margin-left:auto;margin-right:8px;font-size:12.5px;font-weight:800;color:var(--forest);}
+  .dd-body{padding:6px 16px 14px;}
+  .dd-body label{display:flex;align-items:flex-start;gap:10px;font-size:14.5px;font-weight:600;margin:10px 0;cursor:pointer;}
+  .dd-body input[type="checkbox"]{margin-top:3px;accent-color:var(--forest);}
+  .hint{font-size:12.5px;color:var(--ink-soft);font-weight:600;margin:4px 0 0;}
+  .other-box{display:none;margin-top:6px;}
+  .other-box.show{display:block;}
+
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:13.5px;font-weight:700;color:var(--ink);}
+  .field input,.field select,.field textarea{padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;font-size:14.5px;color:var(--ink);}
+  .field textarea{resize:vertical;min-height:70px;}
+  .filters-actions{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+  .filters-actions .btn{width:100%;}
+
+  /* results */
+  .results-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;}
+  .results-head h2{font-size:26px;}
+  .count{font-size:14.5px;color:var(--ink-soft);font-weight:700;}
+  .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;}
+  .empty{grid-column:1/-1;background:#fff;border-radius:26px;padding:40px 34px;text-align:center;box-shadow:0 8px 22px rgba(58,46,34,0.08);}
+  .empty h3{font-size:26px;margin-bottom:10px;}
+  .empty p{color:var(--ink-soft);font-size:16px;max-width:520px;margin:0 auto;}
+  .thanks{background:rgba(124,138,115,0.16);border-radius:18px;padding:16px 20px;font-weight:700;color:var(--forest);margin-bottom:18px;display:none;}
+  .thanks.show{display:block;}
+
+  /* neighbor card (filled in when live profiles exist) */
+  .ncard{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 8px 22px rgba(58,46,34,0.08);display:flex;flex-direction:column;}
+  .ncard img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--paper-2);}
+  .ncard .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1;}
+  .ncard h3{font-size:21px;}
+  .ncard .meta{font-size:13.5px;color:var(--ink-soft);font-weight:600;}
+  .ncard .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{font-size:11.5px;font-weight:700;background:var(--paper-2);color:var(--sage);padding:5px 11px;border-radius:999px;}
+  .ncard .rate{font-weight:800;color:var(--peach-dark);font-size:17px;}
+  .ncard .total{font-size:12.5px;color:var(--ink-soft);font-weight:600;}
+  .ncard .new{font-size:12px;font-weight:800;color:var(--forest);text-transform:uppercase;letter-spacing:.04em;}
+  .ncard .actions{display:flex;gap:8px;margin-top:auto;padding-top:10px;}
+  .ncard .actions .btn{flex:1;}
+
+  footer{background:var(--forest);color:#CFDACB;padding:36px 0 30px;font-size:14px;}
+  .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center;}
+  .foot a{margin-left:18px;font-weight:700;color:#F3F1E4;}
+  .foot a:hover{color:var(--peach);}
+  .foot .logo{color:#F3F1E4;}
+
+  @media(max-width:900px){
+    .nav-links{display:none;}
+    .hero h1{font-size:34px;}
+    .layout{grid-template-columns:1fr;}
+    .filters{position:static;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="dot"></span>Granny Go</a>
+    <div class="nav-links">
+      <a href="how-it-works.html">How it works</a>
+      <a href="find-a-neighbor.html" aria-current="page">Find a Neighbor</a>
+      <a href="meet-the-neighbors.html">Meet the Neighbors</a>
+      <a href="hangout-ideas.html">Hangout Ideas</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+    </div>
+    <a href="family.html" class="btn btn-peach btn-small">Join</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Find a Neighbor <em>for today.</em></h1>
+    <p>Choose what you need, and see which Neighbors are available. You don't need an account to browse. You'll only sign up when you're ready to book.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+
+    <!-- FILTERS -->
+    <aside class="filters" id="filters" aria-label="Search filters">
+      <h2>What do you need?</h2>
+      <p class="lead">Open each list and tick everything that applies.</p>
+
+      <form id="search-form">
+        <div class="group">
+          <details class="dd">
+            <summary><span>At home</span><span class="dd-count"></span></summary>
+            <div class="dd-body">
+              <label><input type="checkbox" name="task" value="conversation"> Conversation and company</label>
+              <label><input type="checkbox" name="task" value="games"> Games, cards or hobbies</label>
+              <label><input type="checkbox" name="task" value="tech_help"> Tech help (phone, video calls)</label>
+            </div>
+          </details>
+
+          <details class="dd">
+            <summary><span>Out together</span><span class="dd-count"></span></summary>
+            <div class="dd-body">
+              <label><input type="checkbox" name="task" value="walk"> A walk or outing</label>
+              <label><input type="checkbox" name="task" value="cafe"> Café or coffee</label>
+              <label><input type="checkbox" name="task" value="groceries_together"> Shopping together for groceries</label>
+              <label><input type="checkbox" name="task" value="appointment_company"> Company at a hospital or medical appointment</label>
+              <p class="hint">A Neighbor keeps you company. They don't speak for you or give medical help.</p>
+            </div>
+          </details>
+
+          <details class="dd">
+            <summary><span>Errands</span><span class="dd-count"></span></summary>
+            <div class="dd-body">
+              <label><input type="checkbox" name="task" value="pickups"> Pickups and drop-offs</label>
+              <label><input type="checkbox" name="task" value="everyday_errands"> Everyday errands, on foot or by transit</label>
+              <p class="hint">Medical pickups, such as prescriptions, aren't included.</p>
+            </div>
+          </details>
+
+          <details class="dd">
+            <summary><span>Something else</span><span class="dd-count"></span></summary>
+            <div class="dd-body">
+              <label><input type="checkbox" name="task" value="other" id="other-check"> Other (please describe)</label>
+              <div class="other-box" id="other-box">
+                <label class="field" style="font-weight:700;">Describe the task
+                  <textarea id="other-text" maxlength="500" placeholder="For example: help setting up a new TV"></textarea>
+                </label>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="group">
+          <div class="group-title">When</div>
+          <label class="field">Date
+            <input type="date" id="date">
+          </label>
+          <label class="field">Time of day
+            <select id="time">
+              <option value="any">Any time</option>
+              <option value="morning">Morning</option>
+              <option value="afternoon">Afternoon</option>
+              <option value="evening">Evening</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Where and who</div>
+          <label class="field">Area
+            <select id="area">
+              <option value="any">Anywhere in Toronto and nearby</option>
+              <option value="north_york">North York</option>
+              <option value="midtown">Midtown</option>
+              <option value="markham">Markham</option>
+              <option value="other">Somewhere else</option>
+            </select>
+          </label>
+          <label class="field">Language
+            <input type="text" id="language" placeholder="e.g. Mandarin">
+          </label>
+          <label class="field">Hourly rate
+            <select id="rate">
+              <option value="any">Any rate</option>
+              <option value="17_25">$17 to $25 per hour</option>
+              <option value="25_35">$25 to $35 per hour</option>
+              <option value="35_45">$35 to $45 per hour</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="filters-actions">
+          <button type="submit" class="btn btn-forest">Search Neighbors</button>
+          <button type="button" class="btn btn-ghost" id="clear">Clear filters</button>
+        </div>
+      </form>
+    </aside>
+
+    <!-- RESULTS -->
+    <section aria-live="polite">
+      <div class="thanks" id="thanks">Thanks! We've received your request for something else. We'll be in touch about it.</div>
+
+      <div class="results-head">
+        <h2>Available Neighbors</h2>
+        <span class="count" id="count"></span>
+      </div>
+
+      <div class="results" id="results">
+        <div class="empty">
+          <h3>Our first Neighbors are being screened.</h3>
+          <p>Use the filters to choose what you need today. Granny Go is launching soon in North York, Midtown and Markham, and Neighbors will appear here as soon as they're available.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="logo"><span class="dot"></span>Granny Go</div>
+    <div>
+      <a href="faq.html">FAQ</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    <div>© 2026 Granny Go · Toronto, Canada · Working name, subject to trademark clearance</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script>
+  const sb = supabase.createClient('https://hlwqarknqzombffpgvpd.supabase.co', 'sb_publishable_Yi-CeouDgzcWeujXFHTOJg_oBn78vO1');
+
+  const form = document.getElementById('search-form');
+  const otherCheck = document.getElementById('other-check');
+  const otherBox = document.getElementById('other-box');
+  const otherText = document.getElementById('other-text');
+  const results = document.getElementById('results');
+  const count = document.getElementById('count');
+  const thanks = document.getElementById('thanks');
+
+  // Show each dropdown's selection count (e.g. "2 selected")
+  function updateCounts() {
+    document.querySelectorAll('.dd').forEach(dd => {
+      const n = dd.querySelectorAll('input[type="checkbox"]:checked').length;
+      dd.querySelector('.dd-count').textContent = n ? n + ' selected' : '';
+    });
+  }
+  document.querySelectorAll('.dd').forEach(dd => dd.addEventListener('change', updateCounts));
+
+  // Show the description box only when "Other" is ticked
+  otherCheck.addEventListener('change', () => {
+    otherBox.classList.toggle('show', otherCheck.checked);
+    otherText.required = otherCheck.checked;
+  });
+
+  // Pre-fill today's date
+  document.getElementById('date').value = new Date().toISOString().slice(0, 10);
+
+  document.getElementById('clear').addEventListener('click', () => {
+    form.reset();
+    otherBox.classList.remove('show');
+    otherText.required = false;
+    document.getElementById('date').value = new Date().toISOString().slice(0, 10);
+    updateCounts();
+    loadNeighbors();
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const tasks = [...form.querySelectorAll('input[name="task"]:checked')].map(c => c.value);
+
+    // If "Other" was chosen, save the description for us to review
+    if (tasks.includes('other') && otherText.value.trim()) {
+      await sb.from('task_requests').insert({
+        description: otherText.value.trim(),
+        area: document.getElementById('area').value,
+        requested_date: document.getElementById('date').value || null
+      });
+      thanks.classList.add('show');
+    } else {
+      thanks.classList.remove('show');
+    }
+
+    loadNeighbors({
+      tasks: tasks.filter(t => t !== 'other'),
+      time: document.getElementById('time').value,
+      area: document.getElementById('area').value,
+      language: document.getElementById('language').value.trim(),
+      rate: document.getElementById('rate').value
+    });
+  });
+
+  // Loads available Neighbors from the public_neighbors view (set up later in Supabase).
+  // Until that view exists, the "screened" message stays on screen.
+  async function loadNeighbors(filters = {}) {
+    const { data, error } = await sb.from('public_neighbors').select('*');
+
+    if (error || !data || data.length === 0) {
+      count.textContent = '';
+      return;
+    }
+
+    const list = data.filter(n => {
+      if (filters.tasks && filters.tasks.length && !filters.tasks.some(t => (n.tasks || []).includes(t))) return false;
+      if (filters.area && filters.area !== 'any' && n.area !== filters.area) return false;
+      if (filters.language && !(n.languages || '').toLowerCase().includes(filters.language.toLowerCase())) return false;
+      if (filters.rate && filters.rate !== 'any') {
+        const [min, max] = filters.rate.split('_').map(Number);
+        if (n.hourly_rate < min || n.hourly_rate > max) return false;
+      }
+      return true;
+    });
+
+    count.textContent = list.length + ' Neighbor' + (list.length === 1 ? '' : 's') + ' found';
+
+    if (list.length === 0) {
+      results.innerHTML = '<div class="empty"><h3>No Neighbors match these filters yet.</h3><p>Try changing a filter to see more Neighbors.</p></div>';
+      return;
+    }
+
+    results.innerHTML = list.map(n => `
+      <article class="ncard">
+        <img src="${n.photo_url || ''}" alt="${n.display_name}, a Granny Go Neighbor">
+        <div class="body">
+          <span class="new">${n.is_new ? 'New on Granny Go' : ''}</span>
+          <h3>${n.display_name}</h3>
+          <div class="meta">${n.area_label || ''} · ${n.languages || ''}</div>
+          <div class="chips">${(n.tasks || []).map(t => `<span class="chip">${t.replace(/_/g, ' ')}</span>`).join('')}</div>
+          <div class="rate">$${n.hourly_rate}/hr <span class="total">· $${Number(n.hourly_rate) + 9}/hr total</span></div>
+          <div class="actions">
+            <a href="family.html" class="btn btn-ghost btn-small">View profile</a>
+            <a href="family.html" class="btn btn-forest btn-small">Book</a>
+          </div>
+        </div>
+      </article>`).join('');
+  }
+
+  loadNeighbors();
+</script>
+</body>
+</html>
