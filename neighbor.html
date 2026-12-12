@@ -23,6 +23,9 @@
   fieldset label{flex-direction:row;align-items:center;font-weight:600;font-size:14.5px;gap:10px;}
   button{margin-top:6px;padding:16px;border:none;border-radius:999px;background:#3E5B3F;color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 18px rgba(62,91,63,.3);}
   #form-msg{font-weight:700;color:#3E5B3F;min-height:1.4em;}
+  .pricing{background:#fff;border:1px solid rgba(58,46,34,0.14);border-radius:16px;padding:16px;font-size:14px;line-height:1.55;font-weight:600;}
+  .pricing strong{color:#3E5B3F;}
+  #rate-calc{margin-top:10px;color:#3E5B3F;font-weight:800;}
 </style>
 </head>
 <body>
@@ -74,9 +77,17 @@
     <label>Languages you speak
       <input name="languages">
     </label>
-    <label>Your hourly rate (between $17 and $45)
-      <input name="hourly_rate" type="number" min="17" max="45" step="1" value="19" required>
+    <label>Your hourly list rate (minimum $18)
+      <input name="hourly_rate" id="hourly-rate" type="number" min="18" step="0.50" value="25" required>
     </label>
+    <div class="pricing" aria-live="polite">
+      <strong>How pricing works.</strong> You set your list rate. Granny Go takes
+      25% with a new family, dropping to 20%, 18%, then 15% as your bookings
+      with that family pass $250, $500, and $1,000 — keeping a family happy
+      raises your pay. Families pay an 11% service fee on top of your rate.
+      <div id="rate-suggestion">New to this? Most Neighbors start by listing $24–$27/hr while they earn their first reviews. Scarce skills or languages can list higher.</div>
+      <div id="rate-calc"></div>
+    </div>
     <label>When are you usually available?
       <input name="availability" placeholder="e.g. weekday afternoons, weekends">
     </label>
@@ -102,6 +113,30 @@
   const sb = supabase.createClient('https://hlwqarknqzombffpgvpd.supabase.co', 'sb_publishable_Yi-CeouDgzcWeujXFHTOJg_oBn78vO1');
   const form = document.getElementById('neighbor-form');
   const msg = document.getElementById('form-msg');
+  const rateInput = document.getElementById('hourly-rate');
+  const rateCalc = document.getElementById('rate-calc');
+  const rateSuggestion = document.getElementById('rate-suggestion');
+  const money = n => '$' + n.toFixed(2).replace(/\.00$/, '');
+
+  function updateRateCalc() {
+    const rate = Number(rateInput.value) || 0;
+    if (rate < 18) {
+      rateCalc.textContent = 'List rates start at $18/hr.';
+      return;
+    }
+    const earns = [0.75, 0.80, 0.82, 0.85].map(x => money(rate * x) + '/hr').join(' → ');
+    rateCalc.textContent = `You list ${money(rate)}/hr · you earn ${earns} as a family relationship grows · family pays ${money(rate * 1.11)}/hr.`;
+  }
+  function updateSuggestion() {
+    const skills = [...form.querySelectorAll('input[name="skills"]:checked')].map(c => c.value);
+    const scarce = skills.filter(x => ['language', 'classes', 'tech_help'].includes(x)).length;
+    rateSuggestion.textContent = scarce
+      ? 'You offer skills families often look for. Consider listing $27–$34/hr, especially for a scarce language or specialist class — you can adjust as reviews come in.'
+      : 'New to this? Most Neighbors start by listing $24–$27/hr while they earn their first reviews. Scarce skills or languages can list higher.';
+  }
+  rateInput.addEventListener('input', updateRateCalc);
+  form.querySelectorAll('input[name="skills"]').forEach(c => c.addEventListener('change', updateSuggestion));
+  updateRateCalc();
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
