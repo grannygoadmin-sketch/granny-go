@@ -370,7 +370,7 @@
           <h3>${n.display_name}</h3>
           <div class="meta">${n.area_label || ''} · ${n.languages || ''}</div>
           <div class="chips">${(n.tasks || []).map(t => `<span class="chip">${t.replace(/_/g, ' ')}</span>`).join('')}</div>
-          <div class="rate">$${n.hourly_rate}/hr <span class="total">· $${(Number(n.hourly_rate) * 1.11).toFixed(2)}/hr total incl. service fee</span></div>
+          <div class="rate">$${(Number(n.hourly_rate) * 1.11).toFixed(2)}/hr</div>
           <div class="actions">
             <a href="family.html" class="btn btn-ghost btn-small">View profile</a>
             <a href="family.html" class="btn btn-forest btn-small">Book</a>
