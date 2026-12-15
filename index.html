@@ -131,7 +131,7 @@
   @media(max-width:900px){
     .hero-grid{grid-template-columns:1fr;} .cluster{height:320px;}
     .doors,.prices{grid-template-columns:1fr;} .cards{grid-template-columns:repeat(2,1fr);}
-    .idea-grid{grid-template-columns:1fr;} .hero h1{font-size:40px;} .nav-links{display:none;}
+    .idea-grid{grid-template-columns:1fr;} .hero h1{font-size:40px;} .nav-inner{flex-wrap:wrap;gap:10px;} .nav-links{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;order:3;width:100%;}
     .waitlist{padding:40px 24px;} .head h2{font-size:30px;}
   }
 </style>
@@ -142,9 +142,9 @@
   <div class="nav-inner wrap" style="padding-left:0;padding-right:0;">
     <div class="logo"><span class="dot"></span>Granny Go</div>
     <div class="nav-links">
-      <a href="#how">How it works</a><a href="#neighbors">Meet the Pals</a><a href="#ideas">Hangout Ideas</a><a href="#pricing">Pricing</a>
+      <a href="how-it-works.html">How it works</a><a href="find-a-neighbor.html">Find a Neighbor</a><a href="#pricing">Pricing</a><a href="neighbor.html">Be a Neighbor</a>
     </div>
-    <a href="#waitlist" data-join class="btn btn-peach btn-small">Join the waitlist</a>
+    <a href="family.html" class="btn btn-peach btn-small">Join the waitlist</a>
   </div>
 </nav>
 
@@ -155,8 +155,8 @@
       <h1>Meet your new<br>favorite <em>neighbor.</em></h1>
       <p class="lead">Granny Go connects Toronto families and older adults with warm, screened Neighbors for friendly visits, walks, tech help and afternoon tea, from people right in your community.</p>
       <div class="cta-row">
-        <a href="#waitlist" data-join class="btn btn-peach">I need a companion</a>
-        <a href="#waitlist" data-join class="btn btn-forest">I want to be a Neighbor</a>
+        <a href="family.html" class="btn btn-peach">I need a companion</a>
+        <a href="neighbor.html" class="btn btn-forest">I want to be a Neighbor</a>
       </div>
       <div class="trust"><span>Screened Neighbors</span><span>Flexible scheduling</span><span>From about $20/hr</span></div>
     </div>
@@ -293,7 +293,7 @@
       <h2 style="margin-top:12px;">Be first in your neighborhood.</h2>
       <p>We are launching in North York, Midtown and Markham first. Join the waitlist and we will tell you as soon as we are live near you.</p>
       <div class="form-row">
-        <a href="#" data-join class="btn btn-forest">Join the waitlist (takes 30 seconds)</a>
+        <a href="family.html" class="btn btn-forest">Join the waitlist (takes 30 seconds)</a>
       </div>
       <p class="consent">The sign-up form asks for your name, email and a consent tick. We only use your details to tell you when Granny Go launches near you. You can unsubscribe at any time.</p>
     </div>
