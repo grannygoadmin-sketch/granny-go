@@ -30,7 +30,7 @@
   <a href="index.html">← Back to Granny Go</a>
   <h1>I'd like to be a Neighbor</h1>
   <p class="lead">Tell us about yourself and how you'd like to help. Set your own hourly rate, and we'll help you get started.</p>
-  <div class="note">Next, we'll ask you to complete identity and background checks. Your application isn't final until those clear. Please don't include medical details.</div>
+  <div class="note">No cost to join. We review every profile. ID and background checks are completed before your first visit — not at signup. Please don't include medical details.</div>
 
   <form id="neighbor-form">
     <label>First name
@@ -63,12 +63,19 @@
 
     <fieldset>
       <legend>What can you offer? (tick all that apply)</legend>
-      <label><input type="checkbox" name="skills" value="companionship"> Companionship and visits</label>
+      <p><strong>At home</strong></p>
+      <label><input type="checkbox" name="skills" value="conversation"> Conversation and company</label>
+      <label><input type="checkbox" name="skills" value="games"> Games, cards or hobbies</label>
       <label><input type="checkbox" name="skills" value="tech_help"> Tech help (phone, video calls)</label>
-      <label><input type="checkbox" name="skills" value="walks"> Walks and outings</label>
-      <label><input type="checkbox" name="skills" value="games"> Board games, cards or hobbies</label>
       <label><input type="checkbox" name="skills" value="language"> Language conversation</label>
-      <label><input type="checkbox" name="skills" value="classes"> Teaching a class or skill</label>
+      <p><strong>Out together</strong></p>
+      <label><input type="checkbox" name="skills" value="walk"> A walk or outing</label>
+      <label><input type="checkbox" name="skills" value="cafe"> Café or coffee</label>
+      <label><input type="checkbox" name="skills" value="groceries_together"> Shopping together for groceries</label>
+      <label><input type="checkbox" name="skills" value="appointment_company"> Company at a hospital or medical appointment</label>
+      <p><strong>Errands</strong></p>
+      <label><input type="checkbox" name="skills" value="pickups"> Pickups and drop-offs</label>
+      <label><input type="checkbox" name="skills" value="everyday_errands"> Everyday errands, on foot or by transit</label>
     </fieldset>
 
     <label>Languages you speak
@@ -80,6 +87,30 @@
     <label>When are you usually available?
       <input name="availability" placeholder="e.g. weekday afternoons, weekends">
     </label>
+    <label>About you and your interests
+      <textarea name="about" rows="3" required></textarea>
+    </label>
+    <label>Past experience, especially with older adults
+      <textarea name="experience" rows="3"></textarea>
+    </label>
+    <label>What is a visit with you like?
+      <textarea name="visit_like" rows="3"></textarea>
+    </label>
+    <label>Anything you'd rather not do? (optional)
+      <textarea name="wont_do" rows="2"></textarea>
+    </label>
+    <label>Video intro link (optional, unlisted YouTube)
+      <input name="video_url" type="url" placeholder="https://www.youtube.com/watch?v=...">
+    </label>
+    <label class="check"><input type="checkbox" name="video_consent"><span>If I share a video, Granny Go may show it on my public profile. I understand unlisted is not private — anyone with the link can watch and reshare it.</span></label>
+    <fieldset>
+      <legend>Safety check — tick each statement you agree with</legend>
+      <label><input type="checkbox" required> Granny Go is non-medical: no medication help, personal care, lifting, or medical advice.</label>
+      <label><input type="checkbox" required> In an emergency, I call 911.</label>
+      <label><input type="checkbox" required> I will not handle a family's money or sign/decide anything for them.</label>
+      <label><input type="checkbox" required> What I see in a family's home stays private.</label>
+    </fieldset>
+    <label class="check"><input type="checkbox" name="screening_agree" required><span>Before my first visit, I agree to ID and background checks. I can upload a recent check I obtained, or Granny Go arranges it and deducts the cost from my first payout. Screening takes about 4–72 hours, so no same-day first visit until it clears.</span></label>
     <label>How did you hear about us?
       <input name="how_heard">
     </label>
@@ -122,7 +153,7 @@
       availability: f.availability.value.trim(),
       hourly_rate: Number(f.hourly_rate.value),
       how_heard: f.how_heard.value.trim(),
-      notes: f.notes.value.trim(),
+      notes: [f.notes.value.trim(),'About: '+f.about.value.trim(),'Experience: '+f.experience.value.trim(),'Visit like: '+f.visit_like.value.trim(),f.wont_do.value.trim()?'Rather not do: '+f.wont_do.value.trim():'',f.video_url.value.trim()?'Video: '+f.video_url.value.trim()+' (public consent: '+(f.video_consent.checked?'yes':'no')+')':'','Safety quiz: passed','Screening agreement: yes'].filter(Boolean).join('\n'),
       consent: f.consent.checked
     });
 
