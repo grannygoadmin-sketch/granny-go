@@ -77,11 +77,34 @@
 
     <fieldset>
       <legend>What would you like help with? (tick all that apply)</legend>
-      <label><input type="checkbox" name="interests" value="companionship"> Companionship and regular visits</label>
+      <p><strong>At home</strong></p>
+      <label><input type="checkbox" name="interests" value="conversation"> Conversation and company</label>
+      <label><input type="checkbox" name="interests" value="games"> Games, cards or hobbies</label>
       <label><input type="checkbox" name="interests" value="tech_help"> Tech help (phone, video calls)</label>
-      <label><input type="checkbox" name="interests" value="walks"> Walks and outings</label>
-      <label><input type="checkbox" name="interests" value="games"> Board games, cards or hobbies</label>
       <label><input type="checkbox" name="interests" value="language"> Language conversation</label>
+      <p><strong>Out together</strong></p>
+      <label><input type="checkbox" name="interests" value="walk"> A walk or outing</label>
+      <label><input type="checkbox" name="interests" value="cafe"> Café or coffee</label>
+      <label><input type="checkbox" name="interests" value="groceries_together"> Shopping together for groceries</label>
+      <label><input type="checkbox" name="interests" value="appointment_company"> Company at a hospital or medical appointment</label>
+      <p><strong>Errands</strong></p>
+      <label><input type="checkbox" name="interests" value="pickups"> Pickups and drop-offs</label>
+      <label><input type="checkbox" name="interests" value="everyday_errands"> Everyday errands, on foot or by transit</label>
+      <label><input type="checkbox" name="interests" value="other"> Other</label>
+      <label>Please describe (optional)
+        <input name="other_help" maxlength="300">
+      </label>
+    </fieldset>
+
+    <label>Preferred days and times (optional)
+      <input name="preferred_times" placeholder="e.g. Tuesday and Thursday afternoons">
+    </label>
+    <fieldset>
+      <legend>How often?</legend>
+      <label><input type="radio" name="frequency" value="occasionally"> Once in a while</label>
+      <label><input type="radio" name="frequency" value="weekly"> Once a week</label>
+      <label><input type="radio" name="frequency" value="2_3_times_week"> 2–3 times a week</label>
+      <label><input type="radio" name="frequency" value="not_sure" checked> Not sure yet</label>
     </fieldset>
 
     <label>Preferred languages (optional)
@@ -133,7 +156,7 @@
       interests: interests,
       languages: f.languages.value.trim(),
       plan_interest: f.plan_interest.value,
-      notes: f.notes.value.trim(),
+      notes: [f.notes.value.trim(), f.other_help.value.trim() ? 'Other help: ' + f.other_help.value.trim() : '', f.preferred_times.value.trim() ? 'Preferred days/times: ' + f.preferred_times.value.trim() : '', 'How often: ' + f.frequency.value].filter(Boolean).join('\n'),
       consent: f.consent.checked
     });
 
