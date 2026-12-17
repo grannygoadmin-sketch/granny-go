@@ -214,12 +214,12 @@
           <label class="field">Language
             <input type="text" id="language" placeholder="e.g. Mandarin">
           </label>
-          <label class="field">Hourly rate
+          <label class="field">Final hourly price
             <select id="rate">
               <option value="any">Any rate</option>
-              <option value="18_25">$18 to $25 per hour</option>
-              <option value="25_35">$25 to $35 per hour</option>
-              <option value="35_100">$35+ per hour</option>
+              <option value="20_28">$20 to $28 per hour</option>
+              <option value="28_39">$28 to $39 per hour</option>
+              <option value="39_1000">$39+ per hour</option>
             </select>
           </label>
         </div>
@@ -274,6 +274,7 @@
 <script>
   const sb = supabase.createClient('https://hlwqarknqzombffpgvpd.supabase.co', 'sb_publishable_Yi-CeouDgzcWeujXFHTOJg_oBn78vO1');
 
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const form = document.getElementById('search-form');
   const otherCheck = document.getElementById('other-check');
   const otherBox = document.getElementById('other-box');
@@ -315,11 +316,12 @@
 
     // If "Other" was chosen, save the description for us to review
     if (tasks.includes('other') && otherText.value.trim()) {
-      await sb.from('task_requests').insert({
+      const { error } = await sb.from('task_requests').insert({
         description: otherText.value.trim(),
         area: document.getElementById('area').value,
         requested_date: document.getElementById('date').value || null
       });
+      thanks.textContent = error ? 'Something went wrong saving your request. Please try again.' : "Thanks! We've received your request for something else. We'll be in touch about it.";
       thanks.classList.add('show');
     } else {
       thanks.classList.remove('show');
@@ -351,7 +353,7 @@
       if (filters.language && !(n.languages || '').toLowerCase().includes(filters.language.toLowerCase())) return false;
       if (filters.rate && filters.rate !== 'any') {
         const [min, max] = filters.rate.split('_').map(Number);
-        if (n.hourly_rate < min || n.hourly_rate > max) return false;
+        const finalPrice = Number(n.hourly_rate) * 1.11; if (finalPrice < min || finalPrice > max) return false;
       }
       return true;
     });
@@ -370,16 +372,16 @@
 
     results.innerHTML = list.map(n => `
       <article class="ncard">
-        <img src="${n.photo_url || ''}" alt="${n.display_name}, a Granny Go Neighbor">
+        ${n.photo_url ? `<img src="${esc(n.photo_url)}" alt="${esc(n.display_name)}, a Granny Go Neighbor">` : ''}
         <div class="body">
           <span class="new">${n.is_new ? 'New on Granny Go' : ''}</span>
-          <h3>${n.display_name}</h3>
-          <div class="meta">${n.area_label || ''} · ${n.languages || ''}</div>
-          <div class="chips">${(n.tasks || []).map(t => `<span class="chip">${t.replace(/_/g, ' ')}</span>`).join('')}</div>
+          <h3>${esc(n.display_name)}</h3>
+          <div class="meta">${esc(n.area_label || '')} · ${esc(n.languages || '')}</div>
+          <div class="chips">${(n.tasks || []).map(t => `<span class="chip">${esc(t.replace(/_/g, ' '))}</span>`).join('')}</div>
           <div class="rate">$${(Number(n.hourly_rate) * 1.11).toFixed(2)}/hr</div>
           <div class="actions">
-            <a href="family.html" class="btn btn-ghost btn-small">View profile</a>
-            <a href="family.html" class="btn btn-forest btn-small">Book</a>
+            <a href="family.html" class="btn btn-ghost btn-small">Request this Neighbor</a>
+            <a href="family.html" class="btn btn-forest btn-small">Join waitlist</a>
           </div>
         </div>
       </article>`).join('');
