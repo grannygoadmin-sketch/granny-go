@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Submit a Hangout Idea — Granny Go</title>
+<style>body{font-family:system-ui,sans-serif;background:#F5F1E6;color:#3A2E22;margin:0}main{max-width:760px;margin:auto;padding:20px}h1{color:#3E5B3F}label{display:block;font-weight:700;margin:18px 0 6px}input,select,textarea{width:100%;box-sizing:border-box;padding:13px;border:1px solid #D2C8B4;border-radius:14px;background:#fff;font:inherit}.note{background:#EDE6D2;border-radius:16px;padding:16px}.btn{display:block;text-align:center;width:100%;box-sizing:border-box;padding:15px;border:0;border-radius:999px;font-weight:800;font-size:17px;cursor:pointer;text-decoration:none;margin-top:18px}.submit{background:#D9822B;color:#fff}.neighbor{background:#3E5B3F;color:#fff}.home{display:inline-block;background:#3E5B3F;color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;text-decoration:none}.muted{color:#6B6350}</style></head>
+<body><main><a class="home" href="index.html">← Home</a>
+<h1>Submit a Hangout Idea</h1>
+<div class="note"><strong>For Granny Go Neighbors only.</strong><br>Use the same email you applied with. We check it against Neighbor applications and review every idea before it appears publicly. Neighbors can submit anytime, as often as you like.</div>
+<form id="f">
+<label>Your name<input name="neighbor_name" required></label>
+<label>Your email<input name="neighbor_email" type="email" required placeholder="Same email as your Neighbor application"></label>
+<label>Idea title<input name="title" required placeholder="e.g. High Park morning walk"></label>
+<label>Category<select name="category" required><option>Outdoors</option><option>At home</option><option>Tech help</option><option>Pets</option><option>Other</option></select></label>
+<label>Short activity detail<textarea name="detail" required rows="3" placeholder="What will you do together?"></textarea></label>
+<label>Group or Individual<select name="format" required><option>Group available</option><option>Individual</option></select></label>
+<label>Max people (if group)<input name="max_people" type="number" min="2" max="20" placeholder="e.g. 4"></label>
+<label>Duration (hours)<input name="duration_hours" type="number" min="1" step="0.5" value="2" required></label>
+<label>Price per person, per hour ($)<input name="price_per_person_hour" type="number" min="20" step="1" required placeholder="At least $20. You set your own price."></label>
+<p class="muted">Group example: $20/hr × 4 people = $80/hr earnings before fees.</p>
+<label>Area<input name="area" placeholder="e.g. North York"></label>
+<label>Availability<input name="availability" placeholder="e.g. Weekday mornings"></label>
+<button class="btn submit" type="submit">Submit for review</button>
+<a class="btn neighbor" href="neighbor.html">Become a Neighbor</a>
+<p id="msg"></p>
+</form></main>
+<script>
+const URL_='https://hlwqarknqzombffpgvpd.supabase.co',KEY='sb_publishable_Yi-CeouDgzcWeujXFHTOJg_oBn78vO1';
+document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target),o=Object.fromEntries(fd.entries());
+o.duration_hours=Number(o.duration_hours);o.price_per_person_hour=Number(o.price_per_person_hour);o.max_people=o.max_people?Number(o.max_people):null;o.status='pending_review';
+const m=document.getElementById('msg');m.textContent='Submitting…';
+try{const r=await fetch(URL_+'/rest/v1/hangout_ideas',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(o)});
+if(!r.ok)throw new Error(await r.text());m.textContent='Thank you. Your idea is submitted for review. We will check your Neighbor email before publishing.';e.target.reset();}
+catch(err){m.textContent='Sorry, submission did not go through. Please try again or email grannygo.admin@gmail.com.';}});
+</script></body></html>
