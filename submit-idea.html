@@ -19,7 +19,7 @@
 <button class="btn submit" type="submit">Submit for review</button>
 <a class="btn neighbor" href="neighbor.html">Become a Neighbor</a>
 <p id="msg"></p>
-<p style="background:#F5F1E6;border-radius:14px;padding:14px 16px;font-weight:600">After you apply, you will be on our waitlist while we look for a good match. We will contact you when a suitable Neighbor is available.</p></form></main>
+</form></main>
 <div id="popup" style="display:none;position:fixed;inset:0;background:rgba(58,46,34,.55);z-index:99"><div style="background:#fff;max-width:420px;margin:18vh auto;padding:28px;border-radius:28px;text-align:center"><h2 style="color:#3E5B3F">You are not a Granny Go Neighbor yet</h2><p>Hangout Ideas can only be submitted by our Neighbors.</p><a class="btn neighbor" href="neighbor.html">Become a Neighbor</a><p><a href="#" onclick="document.getElementById('popup').style.display='none';return false">Close</a></p></div></div>
 <script>
 const URL_='https://hlwqarknqzombffpgvpd.supabase.co',KEY='sb_publishable_Yi-CeouDgzcWeujXFHTOJg_oBn78vO1';
@@ -31,4 +31,4 @@ m.textContent='Submitting…';
 try{const r=await fetch(URL_+'/rest/v1/hangout_ideas',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(o)});
 if(!r.ok)throw new Error(await r.text());m.textContent='Thank you. Your idea is submitted for review. We will check your Neighbor email before publishing.';e.target.reset();}
 catch(err){m.textContent='Sorry, submission did not go through. Please try again or email grannygo.admin@gmail.com.';}});
-</script><div style="background:#FFF7E8;border:2px solid #E67E22;border-radius:18px;padding:18px 20px;margin:24px auto;max-width:900px;font-family:Quicksand,sans-serif;color:#3A2E22"><strong>Payment and reviews</strong><br>Payment is made through Granny Go before the visit. It is kept with us and released to your Neighbor after the visit is confirmed. If you cancel less than 48 hours before the visit, your Neighbor is still paid in full and no refund is given. After the visit, you can leave a star rating and comment. Reviews are published only with your consent.</div></body></html>
+</script></body></html>
