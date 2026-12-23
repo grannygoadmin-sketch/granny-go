@@ -44,30 +44,42 @@ footer{background:#2E4A34;color:#F3F1E4;padding:24px 20px}footer a{color:#FFD278
 <div class="card"><span class="tag">Account</span><h3>Log out</h3><p>Finished for now?</p><p><button class="ghost logout" type="button">Log out</button></p></div>
 </div></div>
 
-<div class="card"><h2>Hangout Ideas</h2><p class="muted">Ideas suggested by Neighbours. Request an idea and we will organise the details with that Neighbour. No payment is taken here.</p>
-<div id="ideaList" class="grid"><p class="muted">Loading approved ideas…</p></div>
-<h3>Request a Hangout Idea</h3>
-<label>Idea title</label><input id="reqTitle" placeholder="e.g. High Park morning walk">
-<label>Neighbour name (if known)</label><input id="reqNeighbour" placeholder="Optional">
-<label>Preferred date</label><input id="reqDate" type="date">
-<label>How many people?</label><select id="reqPeople"><option>1 person</option><option>2 people</option><option>3 people</option><option>4 people</option></select>
-<label>Anything we should know?</label><textarea id="reqNotes" placeholder="Mobility, favourite meeting spot, language…"></textarea>
-<p><button class="primary" id="reqBtn" type="button">Send request</button></p><div id="reqMsg"></div></div>
+<div class="card"><h2>How booking and payment work</h2>
+<ol>
+<li><strong>Book:</strong> select your Neighbour and book the visit through Granny Go.</li>
+<li><strong>Pay:</strong> pay the visit amount through Granny Go before the visit. No payment is collected on this page yet; we will confirm payment details by email.</li>
+<li><strong>Held safely:</strong> your payment is held by Granny Go. It is not released to your Neighbour before the visit.</li>
+<li><strong>Visit completed:</strong> after the visit is done and confirmed, we release the payment to your Neighbour the next day.</li>
+<li><strong>Review and tip:</strong> only after the visit is completed can you leave a review and add a tip if you wish. Tips go 100% to your Neighbour.</li>
+</ol></div>
 
-<div class="card"><h2>Add a tip after your visit</h2>
-<p class="muted">100% of your tip goes to your Neighbour. Granny Go takes no share of tips. No payment is taken on this page. We will confirm by email and add it to your next payment.</p>
+<div class="card"><h2>Hangout Ideas</h2>
+<p class="muted">You do not need to request a Hangout Idea. Log in, then sign up for the idea you like on the Hangout Ideas page.</p>
+<p><a href="hangout-ideas.html"><button class="primary" type="button">Browse and sign up for Hangout Ideas</button></a></p>
+<p class="muted">Same payment flow: pay through Granny Go before the visit, payment held by Granny Go, released to your Neighbour after the visit is completed and confirmed. Review and tip open after the visit.</p></div>
+
+<div class="card"><h2>Review and tip — after your visit</h2>
+<p class="muted">This opens only after your visit is completed. Your payment is held by Granny Go and released to your Neighbour the day after the visit is confirmed. Then you can review your Neighbour and add a tip if you wish. 100% of your tip goes to your Neighbour; Granny Go takes no share. No payment is taken on this page yet; we will confirm by email.</p>
+<label><input id="visitDone" type="checkbox" style="width:auto"> My visit is completed</label>
+<div id="reviewTipForm" class="hidden">
 <label>Neighbour name</label><input id="tipNeighbour" placeholder="Who visited your loved one?">
+<label>Visit date</label><input id="visitDate" type="date">
+<label>Your rating</label><select id="reviewStars"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select>
+<label>Your review (published only with your consent)</label><textarea id="reviewText" placeholder="How was the visit?"></textarea>
+<label><input id="reviewConsent" type="checkbox" style="width:auto"> You may publish my review</label>
+<h3>Add a tip (optional)</h3>
 <div class="tip" id="tips"><button type="button" data-v="0">No tip</button><button type="button" data-v="5">$5</button><button type="button" data-v="10" class="on">$10</button><button type="button" data-v="15">$15</button><button type="button" data-v="20">$20</button></div>
 <label>Or enter your own amount ($)</label><input id="customTip" type="number" min="0" step="0.01" placeholder="e.g. 12">
 <label>Say thank you (optional)</label><textarea id="tipNote" placeholder="Mum loved her walk today. Thank you!"></textarea>
-<p><button class="primary" id="tipBtn" type="button">Send <span id="tipAmt">$10</span> tip</button></p><div id="tipMsg"></div></div>
+<p><button class="primary" id="tipBtn" type="button">Send review and <span id="tipAmt">$10</span> tip</button></p><div id="tipMsg"></div>
+</div></div>
 </section>
 
 <section id="neighbourDash" class="hidden">
 <div class="card"><h2 id="neiWelcome">Welcome</h2><p class="muted" id="neiEmail"></p>
 <div class="grid">
-<div class="card"><span class="tag">Requests</span><h3>Visit and Hangout requests</h3><p>Granny Go will email you when a family selects you or requests your idea, so you can accept or decline.</p></div>
-<div class="card"><span class="tag">Earnings &amp; tips</span><h3>Your earnings</h3><p>No completed visits on this account yet. Tips are 100% yours. Payout is released the day after each visit is confirmed.</p></div>
+<div class="card"><span class="tag">Bookings</span><h3>Visit bookings and Hangout sign-ups</h3><p>Granny Go will email you when a family books a visit with you or signs up for your Hangout Idea, so you can accept or decline.</p></div>
+<div class="card"><span class="tag">Earnings &amp; tips</span><h3>Your earnings</h3><p>No completed visits on this account yet. The family pays through Granny Go before the visit; payment is held by Granny Go and released to you the day after the visit is completed and confirmed. After the visit, the family may leave a review and a tip. Tips are 100% yours.</p></div>
 <div class="card"><span class="tag">Account</span><h3>Log out</h3><p>Finished for now?</p><p><button class="ghost logout" type="button">Log out</button></p></div>
 </div></div>
 
@@ -130,34 +142,24 @@ $('neighbourDash').classList.toggle('hidden',r!=='neighbour');
 const first=meta.first_name?(', '+meta.first_name):'';
 $('famWelcome').textContent='Welcome'+first;$('neiWelcome').textContent='Welcome'+first;
 $('famEmail').textContent=user.email;$('neiEmail').textContent=user.email;
-if(r==='family')loadIdeas();scrollTo(0,0)}
+scrollTo(0,0)}
 document.querySelectorAll('.logout').forEach(b=>b.onclick=async()=>{await sb.auth.signOut();location.reload()});
-async function loadIdeas(){
-try{const r=await fetch(SB_URL+'/rest/v1/approved_hangout_ideas?select=*',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
-const ideas=await r.json();
-if(!Array.isArray(ideas)||!ideas.length){$('ideaList').innerHTML='<p class="muted">No approved Hangout Ideas yet. You can still request an idea below, or browse Neighbours.</p>';return}
-$('ideaList').innerHTML=ideas.map(i=>'<div class="card"><span class="tag">'+esc(i.category||'Hangout')+'</span><h3>'+esc(i.title)+'</h3><p>'+esc(i.detail||'')+'</p><p><strong>$'+esc(i.price_per_person_hour)+' / person / hour</strong> · '+esc(i.format||'')+'</p><button class="primary" type="button" onclick="pickIdea(this)" data-title="'+esc(i.title)+'" data-neighbour="'+esc(i.neighbor_name||'')+'">Request this idea</button></div>').join('');
-}catch(e){$('ideaList').innerHTML='<p class="muted">Ideas could not load. You can still send a request below.</p>'}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function pickIdea(btn){$('reqTitle').value=btn.dataset.title;$('reqNeighbour').value=btn.dataset.neighbour;$('reqTitle').scrollIntoView({behavior:'smooth'})}
 async function saveFamilyNote(kind,notes){
 const meta=(currentUser&&currentUser.user_metadata)||{};
 const body={first_name:meta.first_name||'Account',last_name:'',email:currentUser?currentUser.email:$('email').value.trim(),phone:'',neighbourhood:'',postal_area:'',visit_for:'',recipient_first_name:'',senior_age_range:'',interests:[],languages:'',plan_interest:'not_sure',notes:kind+'\n'+notes,consent:true};
 const r=await fetch(SB_URL+'/rest/v1/family_requests',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
 if(!r.ok)throw new Error(await r.text())}
-$('reqBtn').onclick=async()=>{
-if(!$('reqTitle').value.trim())return msg($('reqMsg'),'Add the idea title first.',false);
-try{await saveFamilyNote('HANGOUT REQUEST','Idea: '+$('reqTitle').value.trim()+'\nNeighbour: '+($('reqNeighbour').value.trim()||'not specified')+'\nPreferred date: '+($('reqDate').value||'flexible')+'\nPeople: '+$('reqPeople').value+'\nNotes: '+$('reqNotes').value.trim());
-msg($('reqMsg'),'✓ Request sent. We will reply once the Neighbour confirms. No payment yet.',true)}
-catch(e){msg($('reqMsg'),'Sorry, your request did not go through. Please email hello@grannygo.ca.',false)}};
+$('visitDone').onchange=()=>$('reviewTipForm').classList.toggle('hidden',!$('visitDone').checked);
 document.querySelectorAll('#tips button').forEach(b=>b.onclick=()=>{tip=Number(b.dataset.v);$('customTip').value='';
 document.querySelectorAll('#tips button').forEach(x=>x.classList.toggle('on',x===b));$('tipAmt').textContent='$'+tip});
 $('customTip').oninput=()=>{tip=Number($('customTip').value||0);document.querySelectorAll('#tips button').forEach(x=>x.classList.remove('on'));$('tipAmt').textContent='$'+tip};
 $('tipBtn').onclick=async()=>{
+if(!$('visitDone').checked)return msg($('tipMsg'),'Review and tip open only after your visit is completed.',false);
 if(!$('tipNeighbour').value.trim())return msg($('tipMsg'),'Add your Neighbour name first.',false);
-try{await saveFamilyNote('TIP','Neighbour: '+$('tipNeighbour').value.trim()+'\nTip amount: $'+tip.toFixed(2)+'\nThank-you note: '+$('tipNote').value.trim());
-msg($('tipMsg'),tip>0?('✓ Thank you. Your $'+tip.toFixed(2)+' tip will go 100% to '+esc($('tipNeighbour').value.trim())+'. We will confirm by email. No payment was taken here.'):'✓ No tip added. Thank you.',true)}
-catch(e){msg($('tipMsg'),'Sorry, your tip did not go through. Please email hello@grannygo.ca.',false)}};
+try{await saveFamilyNote('REVIEW AND TIP (completed visit)','Neighbour: '+$('tipNeighbour').value.trim()+'\nVisit date: '+($('visitDate').value||'not given')+'\nRating: '+$('reviewStars').value+'/5\nReview: '+$('reviewText').value.trim()+'\nPublish consent: '+($('reviewConsent').checked?'yes':'no')+'\nTip amount: $'+tip.toFixed(2)+'\nThank-you note: '+$('tipNote').value.trim());
+msg($('tipMsg'),'✓ Thank you. Your review is saved'+(tip>0?(' and your $'+tip.toFixed(2)+' tip will go 100% to '+esc($('tipNeighbour').value.trim())):' with no tip')+'. We will confirm by email. No payment was taken here.',true)}
+catch(e){msg($('tipMsg'),'Sorry, your review and tip did not go through. Please email hello@grannygo.ca.',false)}};
 $('ideaBtn').onclick=async()=>{
 const meta=(currentUser&&currentUser.user_metadata)||{};
 const body={neighbor_name:meta.first_name||'',neighbor_email:currentUser?currentUser.email:'',title:$('ideaTitle').value.trim(),category:$('ideaCat').value,detail:$('ideaDetail').value.trim(),format:$('ideaFormat').value,max_people:null,duration_hours:Number($('ideaDuration').value),price_per_person_hour:Number($('ideaPrice').value),area:$('ideaArea').value.trim(),availability:$('ideaAvail').value.trim(),status:'pending_review'};
