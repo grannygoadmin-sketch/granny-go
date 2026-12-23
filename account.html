@@ -1,0 +1,167 @@
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log in — Granny Go</title><meta name="description" content="Log in to your Granny Go family or Neighbour account.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2E4A34">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Quicksand,sans-serif;background:#F3F1E4;color:#2E4A34}
+h1,h2,h3,.logo{font-family:'Baloo 2',cursive}header{background:#F3F1E4;padding:16px 20px;border-bottom:3px solid #FFD278}
+.inner{max-width:1080px;margin:auto;display:flex;gap:18px;flex-wrap:wrap;align-items:center}header a{color:#2E4A34;text-decoration:none;font-weight:700}
+.logo{font-size:28px;font-weight:800}.dot{color:#D9822B}.join{background:#D9822B;color:#F3F1E4!important;padding:11px 20px;border-radius:999px}
+main{max-width:1080px;margin:auto;padding:26px 18px 60px}.hero{background:#2E4A34;color:#F3F1E4;border-radius:28px;padding:28px;margin-bottom:18px}
+.hero h1{margin:0 0 8px;font-size:40px;line-height:1.05}.card{background:#fff;border:2px solid #FFD278;border-radius:24px;padding:22px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}button{font-family:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;padding:12px 20px;font-size:16px}
+.primary{background:#D9822B;color:#fff}.green{background:#2E4A34;color:#F3F1E4}.light{background:#FFD278;color:#2E4A34}.ghost{background:#F3F1E4;color:#2E4A34;border:2px solid #2E4A34}
+.toggle{display:flex;background:#F3F1E4;border-radius:999px;padding:5px;gap:5px}.toggle button{flex:1;background:transparent;color:#2E4A34}.toggle button.on{background:#2E4A34;color:#F3F1E4}
+label{display:block;margin:14px 0 6px;font-weight:700}input,select,textarea{width:100%;padding:13px;border:2px solid #FFD278;border-radius:14px;font-family:inherit;font-size:16px;background:#fff;color:#2E4A34}
+.hidden{display:none!important}.tag{display:inline-block;background:#FFD278;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
+.muted{opacity:.8}.ok{background:#2E4A34;color:#F3F1E4;border-radius:16px;padding:14px;margin-top:14px}.err{background:#D9822B;color:#fff;border-radius:16px;padding:14px;margin-top:14px}
+.tip{display:flex;gap:8px;flex-wrap:wrap}.tip button{background:#F3F1E4;border:2px solid #D9822B;color:#2E4A34}.tip button.on{background:#D9822B;color:#fff}
+footer{background:#2E4A34;color:#F3F1E4;padding:24px 20px}footer a{color:#FFD278}
+</style></head><body>
+<header><div class="inner"><a class="logo" href="index.html"><span class="dot">●</span> Granny Go</a>
+<a href="how-it-works.html">How it works</a><a href="find-a-neighbor.html">Find a Neighbour</a><a href="pricing.html">Pricing</a>
+<a href="neighbor.html">Be a Neighbour</a><a href="hangout-ideas.html">Hangout Ideas</a><a href="account.html">Log in</a>
+<a class="join" href="family.html">I need a companion</a></div></header>
+<main>
+<section class="hero"><h1>Your Granny Go account</h1><p>Families select their Neighbour. Neighbours manage Hangout Ideas and see earnings and tips, all in one place.</p></section>
+
+<section id="authCard" class="card"><h2 id="authTitle">Log in</h2>
+<div class="toggle"><button id="tFamily" class="on" type="button">I am a family</button><button id="tNeighbour" type="button">I am a Neighbour</button></div>
+<div id="nameWrap" class="hidden"><label>Your first name</label><input id="name" autocomplete="given-name"></div>
+<label>Email</label><input id="email" type="email" autocomplete="email" required>
+<label>Password</label><input id="password" type="password" autocomplete="current-password" required>
+<p class="muted" id="roleHint">Family account: request Hangout Ideas and add a tip after a visit.</p>
+<p><button class="primary" id="mainBtn" type="button">Log in</button>
+<button class="ghost" id="switchBtn" type="button">Create an account</button>
+<button class="ghost" id="resetBtn" type="button">Forgot password</button></p>
+<div id="authMsg"></div></section>
+
+<section id="familyDash" class="hidden">
+<div class="card"><h2 id="famWelcome">Welcome</h2><p class="muted" id="famEmail"></p>
+<div class="grid">
+<div class="card"><span class="tag">Select a Neighbour</span><h3>Browse Neighbours</h3><p>Choose who feels right for your loved one. Visits from 2 hours.</p><p><a href="find-a-neighbor.html"><button class="light" type="button">Browse Neighbours</button></a></p></div>
+<div class="card"><span class="tag">Connect Plan</span><h3>12 hours a month</h3><p>Same Neighbour, same weekly time. From about $240/month.</p><p><a href="pricing.html"><button class="light" type="button">View pricing</button></a></p></div>
+<div class="card"><span class="tag">Account</span><h3>Log out</h3><p>Finished for now?</p><p><button class="ghost logout" type="button">Log out</button></p></div>
+</div></div>
+
+<div class="card"><h2>Hangout Ideas</h2><p class="muted">Ideas suggested by Neighbours. Request an idea and we will organise the details with that Neighbour. No payment is taken here.</p>
+<div id="ideaList" class="grid"><p class="muted">Loading approved ideas…</p></div>
+<h3>Request a Hangout Idea</h3>
+<label>Idea title</label><input id="reqTitle" placeholder="e.g. High Park morning walk">
+<label>Neighbour name (if known)</label><input id="reqNeighbour" placeholder="Optional">
+<label>Preferred date</label><input id="reqDate" type="date">
+<label>How many people?</label><select id="reqPeople"><option>1 person</option><option>2 people</option><option>3 people</option><option>4 people</option></select>
+<label>Anything we should know?</label><textarea id="reqNotes" placeholder="Mobility, favourite meeting spot, language…"></textarea>
+<p><button class="primary" id="reqBtn" type="button">Send request</button></p><div id="reqMsg"></div></div>
+
+<div class="card"><h2>Add a tip after your visit</h2>
+<p class="muted">100% of your tip goes to your Neighbour. Granny Go takes no share of tips. No payment is taken on this page. We will confirm by email and add it to your next payment.</p>
+<label>Neighbour name</label><input id="tipNeighbour" placeholder="Who visited your loved one?">
+<div class="tip" id="tips"><button type="button" data-v="0">No tip</button><button type="button" data-v="5">$5</button><button type="button" data-v="10" class="on">$10</button><button type="button" data-v="15">$15</button><button type="button" data-v="20">$20</button></div>
+<label>Or enter your own amount ($)</label><input id="customTip" type="number" min="0" step="0.01" placeholder="e.g. 12">
+<label>Say thank you (optional)</label><textarea id="tipNote" placeholder="Mum loved her walk today. Thank you!"></textarea>
+<p><button class="primary" id="tipBtn" type="button">Send <span id="tipAmt">$10</span> tip</button></p><div id="tipMsg"></div></div>
+</section>
+
+<section id="neighbourDash" class="hidden">
+<div class="card"><h2 id="neiWelcome">Welcome</h2><p class="muted" id="neiEmail"></p>
+<div class="grid">
+<div class="card"><span class="tag">Requests</span><h3>Visit and Hangout requests</h3><p>Granny Go will email you when a family selects you or requests your idea, so you can accept or decline.</p></div>
+<div class="card"><span class="tag">Earnings &amp; tips</span><h3>Your earnings</h3><p>No completed visits on this account yet. Tips are 100% yours. Payout is released the day after each visit is confirmed.</p></div>
+<div class="card"><span class="tag">Account</span><h3>Log out</h3><p>Finished for now?</p><p><button class="ghost logout" type="button">Log out</button></p></div>
+</div></div>
+
+<div class="card"><h2>Suggest a Hangout Idea</h2><p class="muted">Existing Neighbours only. At least $20 per person per hour. Ideas are reviewed before publishing.</p>
+<label>Title</label><input id="ideaTitle" placeholder="e.g. Market morning together">
+<label>Category</label><select id="ideaCat"><option>Outdoors</option><option>At home</option><option>Tech help</option><option>Pets</option><option>Other</option></select>
+<label>What happens?</label><textarea id="ideaDetail"></textarea>
+<label>Format</label><select id="ideaFormat"><option>Individual</option><option>Group available</option></select>
+<label>Price per person / hour ($, at least $20)</label><input id="ideaPrice" type="number" min="20" step="0.01" value="20">
+<label>Duration (hours)</label><input id="ideaDuration" type="number" min="1" step="0.5" value="2">
+<label>Area</label><input id="ideaArea" placeholder="e.g. North York">
+<label>Availability</label><input id="ideaAvail" placeholder="e.g. Weekday mornings">
+<p><button class="primary" id="ideaBtn" type="button">Submit for review</button></p><div id="ideaMsg"></div></div>
+</section>
+<p class="muted">Granny Go is non-medical companionship. In an emergency, call 911.</p>
+</main>
+<footer>Contact: <a href="mailto:hello@grannygo.ca">hello@grannygo.ca</a> · Toronto &amp; the GTA · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script>
+const SB_URL='https://hlwqarknqzombffpgvpd.supabase.co';
+const SB_KEY='sb_publishable_Yi-CeouDgzcWeujXFHTOJg_oBn78vO1';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=id=>document.getElementById(id);
+let role='family',mode='login',tip=10,currentUser=null;
+function msg(el,text,ok){el.innerHTML='<div class="'+(ok?'ok':'err')+'">'+text+'</div>'}
+function setRole(r){role=r;$('tFamily').classList.toggle('on',r==='family');$('tNeighbour').classList.toggle('on',r==='neighbour');
+$('roleHint').textContent=r==='family'?'Family account: request Hangout Ideas and add a tip after a visit.':'Neighbour account: suggest Hangout Ideas and see earnings and tips.'}
+$('tFamily').onclick=()=>setRole('family');$('tNeighbour').onclick=()=>setRole('neighbour');
+$('switchBtn').onclick=()=>{mode=mode==='login'?'signup':'login';
+$('authTitle').textContent=mode==='login'?'Log in':'Create your account';
+$('mainBtn').textContent=mode==='login'?'Log in':'Create account';
+$('switchBtn').textContent=mode==='login'?'Create an account':'I already have an account';
+$('nameWrap').classList.toggle('hidden',mode==='login');
+$('password').autocomplete=mode==='login'?'current-password':'new-password'};
+$('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email)return msg($('authMsg'),'Enter your email first, then tap Forgot password.',false);
+const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/account.html'});
+msg($('authMsg'),error?('Sorry: '+error.message):'Check your email for a password reset link.',!error)};
+$('mainBtn').onclick=async()=>{
+const email=$('email').value.trim(),password=$('password').value;
+if(!email||!password)return msg($('authMsg'),'Enter your email and password.',false);
+$('mainBtn').disabled=true;
+try{
+if(mode==='signup'){
+const {data,error}=await sb.auth.signUp({email,password,options:{data:{role:role,first_name:$('name').value.trim()},emailRedirectTo:location.origin+'/account.html'}});
+if(error)throw error;
+if(data.session){showDash(data.user)}else{msg($('authMsg'),'Account created. Please check your email to confirm, then log in.',true)}
+}else{
+const {data,error}=await sb.auth.signInWithPassword({email,password});
+if(error)throw error;showDash(data.user)}
+}catch(e){msg($('authMsg'),'Sorry: '+e.message,false)}
+$('mainBtn').disabled=false};
+function showDash(user){currentUser=user;const meta=user.user_metadata||{};const r=meta.role||role;
+$('authCard').classList.add('hidden');
+$('familyDash').classList.toggle('hidden',r!=='family');
+$('neighbourDash').classList.toggle('hidden',r!=='neighbour');
+const first=meta.first_name?(', '+meta.first_name):'';
+$('famWelcome').textContent='Welcome'+first;$('neiWelcome').textContent='Welcome'+first;
+$('famEmail').textContent=user.email;$('neiEmail').textContent=user.email;
+if(r==='family')loadIdeas();scrollTo(0,0)}
+document.querySelectorAll('.logout').forEach(b=>b.onclick=async()=>{await sb.auth.signOut();location.reload()});
+async function loadIdeas(){
+try{const r=await fetch(SB_URL+'/rest/v1/approved_hangout_ideas?select=*',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
+const ideas=await r.json();
+if(!Array.isArray(ideas)||!ideas.length){$('ideaList').innerHTML='<p class="muted">No approved Hangout Ideas yet. You can still request an idea below, or browse Neighbours.</p>';return}
+$('ideaList').innerHTML=ideas.map(i=>'<div class="card"><span class="tag">'+esc(i.category||'Hangout')+'</span><h3>'+esc(i.title)+'</h3><p>'+esc(i.detail||'')+'</p><p><strong>$'+esc(i.price_per_person_hour)+' / person / hour</strong> · '+esc(i.format||'')+'</p><button class="primary" type="button" onclick="pickIdea(this)" data-title="'+esc(i.title)+'" data-neighbour="'+esc(i.neighbor_name||'')+'">Request this idea</button></div>').join('');
+}catch(e){$('ideaList').innerHTML='<p class="muted">Ideas could not load. You can still send a request below.</p>'}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function pickIdea(btn){$('reqTitle').value=btn.dataset.title;$('reqNeighbour').value=btn.dataset.neighbour;$('reqTitle').scrollIntoView({behavior:'smooth'})}
+async function saveFamilyNote(kind,notes){
+const meta=(currentUser&&currentUser.user_metadata)||{};
+const body={first_name:meta.first_name||'Account',last_name:'',email:currentUser?currentUser.email:$('email').value.trim(),phone:'',neighbourhood:'',postal_area:'',visit_for:'',recipient_first_name:'',senior_age_range:'',interests:[],languages:'',plan_interest:'not_sure',notes:kind+'\n'+notes,consent:true};
+const r=await fetch(SB_URL+'/rest/v1/family_requests',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
+if(!r.ok)throw new Error(await r.text())}
+$('reqBtn').onclick=async()=>{
+if(!$('reqTitle').value.trim())return msg($('reqMsg'),'Add the idea title first.',false);
+try{await saveFamilyNote('HANGOUT REQUEST','Idea: '+$('reqTitle').value.trim()+'\nNeighbour: '+($('reqNeighbour').value.trim()||'not specified')+'\nPreferred date: '+($('reqDate').value||'flexible')+'\nPeople: '+$('reqPeople').value+'\nNotes: '+$('reqNotes').value.trim());
+msg($('reqMsg'),'✓ Request sent. We will reply once the Neighbour confirms. No payment yet.',true)}
+catch(e){msg($('reqMsg'),'Sorry, your request did not go through. Please email hello@grannygo.ca.',false)}};
+document.querySelectorAll('#tips button').forEach(b=>b.onclick=()=>{tip=Number(b.dataset.v);$('customTip').value='';
+document.querySelectorAll('#tips button').forEach(x=>x.classList.toggle('on',x===b));$('tipAmt').textContent='$'+tip});
+$('customTip').oninput=()=>{tip=Number($('customTip').value||0);document.querySelectorAll('#tips button').forEach(x=>x.classList.remove('on'));$('tipAmt').textContent='$'+tip};
+$('tipBtn').onclick=async()=>{
+if(!$('tipNeighbour').value.trim())return msg($('tipMsg'),'Add your Neighbour name first.',false);
+try{await saveFamilyNote('TIP','Neighbour: '+$('tipNeighbour').value.trim()+'\nTip amount: $'+tip.toFixed(2)+'\nThank-you note: '+$('tipNote').value.trim());
+msg($('tipMsg'),tip>0?('✓ Thank you. Your $'+tip.toFixed(2)+' tip will go 100% to '+esc($('tipNeighbour').value.trim())+'. We will confirm by email. No payment was taken here.'):'✓ No tip added. Thank you.',true)}
+catch(e){msg($('tipMsg'),'Sorry, your tip did not go through. Please email hello@grannygo.ca.',false)}};
+$('ideaBtn').onclick=async()=>{
+const meta=(currentUser&&currentUser.user_metadata)||{};
+const body={neighbor_name:meta.first_name||'',neighbor_email:currentUser?currentUser.email:'',title:$('ideaTitle').value.trim(),category:$('ideaCat').value,detail:$('ideaDetail').value.trim(),format:$('ideaFormat').value,max_people:null,duration_hours:Number($('ideaDuration').value),price_per_person_hour:Number($('ideaPrice').value),area:$('ideaArea').value.trim(),availability:$('ideaAvail').value.trim(),status:'pending_review'};
+if(!body.title||body.price_per_person_hour<20)return msg($('ideaMsg'),'Add a title and a price of at least $20 per person per hour.',false);
+try{const r=await fetch(SB_URL+'/rest/v1/hangout_ideas',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
+if(!r.ok)throw new Error(await r.text());
+msg($('ideaMsg'),'✓ Thank you. Your idea is submitted for review.',true)}
+catch(e){msg($('ideaMsg'),'Sorry, submission did not go through. Please email hello@grannygo.ca.',false)}};
+sb.auth.getSession().then(({data})=>{if(data.session)showDash(data.session.user)});
+</script></body></html>
