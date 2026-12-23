@@ -132,7 +132,7 @@
 
     <button type="submit">Send my request</button>
     <p id="form-msg"></p>
-  </form>
+  <script>(function(){var f=document.querySelector('#family-form');if(!f)return;function upd(){var r=f.querySelector('input[name="f_requester"]:checked');var loved=r&&r.value==='for_loved_one';document.getElementById('f_loved').hidden=!loved;f.querySelectorAll('#f_loved input').forEach(function(i){i.required=loved});document.getElementById('f_visit_text').textContent=loved?'I confirm my loved one understands this is a non-medical companion visit and agrees to this visit. I will tell Granny Go before the visit if anything changes.':'I confirm I understand this is a non-medical companion visit and I agree to this visit. I will tell Granny Go before the visit if anything changes.';document.getElementById('f_medical_text').textContent='I understand Granny Go Neighbours provide non-medical companionship only. They do not give medication, personal care, lifting or transfers, medical advice, or make medical decisions. If '+(loved?'my loved one needs':'I need')+' medical or personal care, I will arrange a qualified provider.'}f.querySelectorAll('input[name="f_requester"]').forEach(function(i){i.addEventListener('change',upd)});upd();})();</script></form>
 </div>
 
 <script src="source-tracking.js"></script>
@@ -162,7 +162,7 @@
       interests: interests,
       languages: f.languages.value.trim(),
       plan_interest: f.plan_interest.value,
-      notes: [f.notes.value.trim(), f.other_help.value.trim() ? 'Other help: ' + f.other_help.value.trim() : '', f.preferred_times.value.trim() ? 'Preferred days/times: ' + f.preferred_times.value.trim() : '', 'How often: ' + f.frequency.value, window.GGSource ? GGSource.line(f.how_heard.value) : ('How heard: ' + f.how_heard.value)].filter(Boolean).join('\n'),
+      notes: ['SENIOR CONSENT','Requester: '+f.f_requester.value, f.f_requester.value==='for_loved_one'?('Relationship: '+f.f_relationship.value.trim()+'\nSenior knows and agrees: '+f.f_senior_agrees.value+'\nPOA or legal guardian: '+f.f_poa.value):'', 'Emergency contact: '+f.f_em_name.value.trim()+' ('+f.f_em_rel.value.trim()+') '+f.f_em_phone.value.trim(), 'Before-visit confirmation: yes','Non-medical boundary confirmed: yes', f.notes.value.trim(), f.other_help.value.trim() ? 'Other help: ' + f.other_help.value.trim() : '', f.preferred_times.value.trim() ? 'Preferred days/times: ' + f.preferred_times.value.trim() : '', 'How often: ' + f.frequency.value, window.GGSource ? GGSource.line(f.how_heard.value) : ('How heard: ' + f.how_heard.value)].filter(Boolean).join('\n'),
       consent: f.consent.checked
     });
 

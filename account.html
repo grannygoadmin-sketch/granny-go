@@ -47,6 +47,28 @@ footer{background:#2E4A34;color:#F3F1E4;padding:24px 20px}footer a{color:#FFD278
 
 <div style="background:#F3F1E4;border:2px solid #D9822B;border-radius:18px;padding:18px 20px;margin:16px 0;box-sizing:border-box;font-family:Quicksand,sans-serif;color:#2E4A34;line-height:1.6"><h2 style="margin:0 0 8px">Booking, payment, reviews and tips</h2><p style="margin:0">When you book your Neighbour for your loved one through Granny Go, you pay the visit amount through Granny Go before the visit. We hold your payment and release it to your Neighbour the day after your visit is completed and confirmed. If you cancel less than 48 hours before the visit, your Neighbour is still paid in full and no refund is given. Only after your visit is completed can you leave a star rating and review (published only with your consent) and add a tip if you wish; your tips go 100% to your Neighbour. No payment is collected on the website yet; we will confirm payment details with you by email.</p></div>
 
+<div class="card"><h2>Before every visit: senior consent</h2><form id="consentForm"><fieldset style="border:2px solid #D9822B;background:#F3F1E4;border-radius:18px;padding:18px;margin:18px 0"><legend style="font-family:'Baloo 2',cursive;color:#2E4A34;font-size:22px;padding:0 8px">Senior consent and safety</legend>
+<p><strong>Who is requesting this visit?</strong></p>
+<label><input type="radio" name="a_requester" value="senior_self" required> I am the senior requesting this visit for myself.</label>
+<label><input type="radio" name="a_requester" value="for_loved_one" required> I am requesting this visit for my loved one.</label>
+<div id="a_loved" hidden>
+<label>Your relationship to your loved one <input name="a_relationship" placeholder="e.g. daughter, son, spouse, friend"></label>
+<p><strong>Does your loved one know about this visit and agree to it?</strong></p>
+<label><input type="radio" name="a_senior_agrees" value="yes"> Yes, they know and agree.</label>
+<label><input type="radio" name="a_senior_agrees" value="not_yet"> Not yet — please contact me first before booking.</label>
+<p><strong>Are you their Power of Attorney (POA) or legal guardian?</strong></p>
+<label><input type="radio" name="a_poa" value="yes"> Yes</label>
+<label><input type="radio" name="a_poa" value="no"> No</label>
+<label><input type="radio" name="a_poa" value="not_applicable"> Not applicable / they make their own decisions</label>
+<p>We may ask for proof of POA or guardianship only if it is needed for a booking decision. Please do not upload legal documents until we ask through a secure process.</p></div>
+<p><strong>Emergency contact</strong></p>
+<label>Emergency contact name <input name="a_em_name" required></label>
+<label>Relationship <input name="a_em_rel" required></label>
+<label>Phone number <input name="a_em_phone" type="tel" required></label>
+<p>We use this only if there is an emergency during a visit. In an emergency, call 911 first.</p>
+<label><input type="checkbox" name="a_visit_confirm" required> <span id="a_visit_text">I confirm my loved one (or I, if requesting for myself) understands this is a non-medical companion visit and agrees to this visit. I will tell Granny Go before the visit if anything changes.</span></label>
+<label><input type="checkbox" name="a_medical_confirm" required> <span id="a_medical_text">I understand Granny Go Neighbours provide non-medical companionship only. They do not give medication, personal care, lifting or transfers, medical advice, or make medical decisions. If my loved one needs medical or personal care, I will arrange a qualified provider.</span></label>
+</fieldset><p><button class="primary" type="submit">Save consent for this visit</button></p><div id="consentMsg"></div></form></div>
 <div class="card"><h2>Hangout Ideas</h2>
 <p class="muted">You do not need to request a Hangout Idea. Log in, then sign up for the idea you like on the Hangout Ideas page.</p>
 <p><a href="hangout-ideas.html"><button class="primary" type="button">Browse and sign up for Hangout Ideas</button></a></p>
@@ -69,7 +91,7 @@ footer{background:#2E4A34;color:#F3F1E4;padding:24px 20px}footer a{color:#FFD278
 </div></div>
 </section>
 
-<section id="neighbourDash" class="hidden">
+<script>(function(){var f=document.querySelector('#consentForm');function upd(){var r=f.querySelector('input[name="a_requester"]:checked');var loved=r&&r.value==='for_loved_one';document.getElementById('a_loved').hidden=!loved;f.querySelectorAll('#a_loved input').forEach(function(i){i.required=loved});document.getElementById('a_visit_text').textContent=loved?'I confirm my loved one understands this is a non-medical companion visit and agrees to this visit. I will tell Granny Go before the visit if anything changes.':'I confirm I understand this is a non-medical companion visit and I agree to this visit. I will tell Granny Go before the visit if anything changes.'}f.querySelectorAll('input[name="a_requester"]').forEach(function(i){i.addEventListener('change',upd)});upd();})();</script><section id="neighbourDash" class="hidden">
 <div class="card"><h2 id="neiWelcome">Welcome</h2><p class="muted" id="neiEmail"></p>
 <div class="grid">
 <div class="card"><span class="tag">Bookings</span><h3>Visit bookings and Hangout sign-ups</h3><p>Granny Go will email you when a family books a visit with you or signs up for your Hangout Idea, so you can accept or decline.</p></div>
@@ -148,6 +170,7 @@ const meta=(currentUser&&currentUser.user_metadata)||{};
 const body={first_name:meta.first_name||'Account',last_name:'',email:currentUser?currentUser.email:$('email').value.trim(),phone:'',neighbourhood:'',postal_area:'',visit_for:'',recipient_first_name:'',senior_age_range:'',interests:[],languages:'',plan_interest:'not_sure',notes:kind+'\n'+notes+(window.GGSource?'\n'+GGSource.line(''):''),consent:true};
 const r=await fetch(SB_URL+'/rest/v1/family_requests',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
 if(!r.ok)throw new Error(await r.text())}
+$('consentForm').onsubmit=async e=>{e.preventDefault();var f=e.target;try{await saveFamilyNote('SENIOR CONSENT','Requester: '+f.a_requester.value+(f.a_requester.value==='for_loved_one'?'\nRelationship: '+f.a_relationship.value.trim()+'\nSenior knows and agrees: '+f.a_senior_agrees.value+'\nPOA or legal guardian: '+f.a_poa.value:'')+'\nEmergency contact: '+f.a_em_name.value.trim()+' ('+f.a_em_rel.value.trim()+') '+f.a_em_phone.value.trim()+'\nBefore-visit confirmation: yes\nNon-medical boundary confirmed: yes');msg($('consentMsg'),'✓ Consent saved for this visit.',true)}catch(err){msg($('consentMsg'),'Sorry, consent did not save. Please try again.',false)}};
 $('visitDone').onchange=()=>$('reviewTipForm').classList.toggle('hidden',!$('visitDone').checked);
 document.querySelectorAll('#tips button').forEach(b=>b.onclick=()=>{tip=Number(b.dataset.v);$('customTip').value='';
 document.querySelectorAll('#tips button').forEach(x=>x.classList.toggle('on',x===b));$('tipAmt').textContent='$'+tip});
