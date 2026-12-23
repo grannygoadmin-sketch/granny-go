@@ -257,6 +257,7 @@
   </div>
 <div>Contact: <a href="mailto:grannygo.admin@gmail.com" style="color:#F3F1E4">grannygo.admin@gmail.com</a><br><a href="https://www.linkedin.com/company/granny-go/" style="color:#F3F1E4">LinkedIn</a> · <a href="https://www.facebook.com/profile.php?id=61597530219561" style="color:#F3F1E4">Facebook</a></div></footer>
 
+<script src="source-tracking.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
 <script>
   const sb = supabase.createClient('https://hlwqarknqzombffpgvpd.supabase.co', 'sb_publishable_Yi-CeouDgzcWeujXFHTOJg_oBn78vO1');
@@ -304,7 +305,7 @@
     // If "Other" was chosen, save the description for us to review
     if (tasks.includes('other') && otherText.value.trim()) {
       const { error } = await sb.from('task_requests').insert({
-        description: otherText.value.trim(),
+        description: otherText.value.trim() + (window.GGSource ? '\n' + GGSource.line('') : ''),
         area: document.getElementById('area').value,
         requested_date: document.getElementById('date').value || null
       });

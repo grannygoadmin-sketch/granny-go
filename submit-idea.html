@@ -21,10 +21,11 @@
 <p id="msg"></p>
 </form></main>
 <div id="popup" style="display:none;position:fixed;inset:0;background:rgba(58,46,34,.55);z-index:99"><div style="background:#fff;max-width:420px;margin:18vh auto;padding:28px;border-radius:28px;text-align:center"><h2 style="color:#3E5B3F">You are not a Granny Go Neighbour yet</h2><p>Hangout Ideas can only be submitted by our Neighbours.</p><a class="btn neighbor" href="neighbor.html">Become a Neighbour</a><p><a href="#" onclick="document.getElementById('popup').style.display='none';return false">Close</a></p></div></div>
+<script src="source-tracking.js"></script>
 <script>
 const URL_='https://hlwqarknqzombffpgvpd.supabase.co',KEY='sb_publishable_Yi-CeouDgzcWeujXFHTOJg_oBn78vO1';
 document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target),o=Object.fromEntries(fd.entries());
-o.duration_hours=Number(o.duration_hours);o.price_per_person_hour=Number(o.price_per_person_hour);o.max_people=o.max_people?Number(o.max_people):null;o.status='pending_review';
+o.neighbor_email=String(o.neighbor_email||'').trim().toLowerCase();if(window.GGSource)o.detail=String(o.detail||'')+'\n'+GGSource.line('');o.duration_hours=Number(o.duration_hours);o.price_per_person_hour=Number(o.price_per_person_hour);o.max_people=o.max_people?Number(o.max_people):null;o.status='pending_review';
 const m=document.getElementById('msg');m.textContent='Checking…';
 try{const cr=await fetch(URL_+'/rest/v1/rpc/is_granny_go_neighbor',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({check_email:o.neighbor_email})});const isN=await cr.json();if(isN!==true){m.textContent='';document.getElementById('popup').style.display='block';return;}}catch(e){}
 m.textContent='Submitting…';

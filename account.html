@@ -28,6 +28,7 @@ footer{background:#2E4A34;color:#F3F1E4;padding:24px 20px}footer a{color:#FFD278
 <section id="authCard" class="card"><h2 id="authTitle">Log in</h2>
 <div class="toggle"><button id="tFamily" class="on" type="button">I am a family</button><button id="tNeighbour" type="button">I am a Neighbour</button></div>
 <div id="nameWrap" class="hidden"><label>Your first name</label><input id="name" autocomplete="given-name"></div>
+<div id="howWrap" class="hidden"><label>How did you hear about Granny Go?</label><select id="howHeard"><option value="">Choose…</option><option>Reddit</option><option>Facebook</option><option>Instagram</option><option>LinkedIn</option><option>Google search</option><option>Friend or family</option><option>Poster or flyer</option><option>Kijiji</option><option>Other</option><option>Prefer not to say</option></select></div>
 <label>Email</label><input id="email" type="email" autocomplete="email" required>
 <label>Password</label><input id="password" type="password" autocomplete="current-password" required>
 <p><button class="primary" id="mainBtn" type="button">Log in</button>
@@ -98,6 +99,7 @@ footer{background:#2E4A34;color:#F3F1E4;padding:24px 20px}footer a{color:#FFD278
 </main>
 <footer>Contact: <a href="mailto:hello@grannygo.ca">hello@grannygo.ca</a> · Toronto &amp; the GTA · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
 
+<script src="source-tracking.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
 <script>
 const SB_URL='https://hlwqarknqzombffpgvpd.supabase.co';
@@ -106,6 +108,7 @@ const AUTH_REDIRECT='https://grannygo.ca/account.html';
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 let role='family',mode='login',tip=10,currentUser=null;
+if(window.GGSource)GGSource.prefill($('howHeard'));
 function msg(el,text,ok){el.innerHTML='<div class="'+(ok?'ok':'err')+'">'+text+'</div>'}
 function setRole(r){role=r;$('tFamily').classList.toggle('on',r==='family');$('tNeighbour').classList.toggle('on',r==='neighbour')}
 $('tFamily').onclick=()=>setRole('family');$('tNeighbour').onclick=()=>setRole('neighbour');
@@ -113,27 +116,29 @@ $('switchBtn').onclick=()=>{mode=mode==='login'?'signup':'login';
 $('authTitle').textContent=mode==='login'?'Log in':'Create your account';
 $('mainBtn').textContent=mode==='login'?'Log in':'Create account';
 $('switchBtn').textContent=mode==='login'?'Create an account':'I already have an account';
-$('nameWrap').classList.toggle('hidden',mode==='login');
+$('nameWrap').classList.toggle('hidden',mode==='login');$('howWrap').classList.toggle('hidden',mode==='login');
 $('password').autocomplete=mode==='login'?'current-password':'new-password'};
-$('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email)return msg($('authMsg'),'Enter your email first, then tap Forgot password.',false);
+$('resetBtn').onclick=async()=>{const email=$('email').value.trim().toLowerCase();if(!email)return msg($('authMsg'),'Enter your email first, then tap Forgot password.',false);
 const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:AUTH_REDIRECT});
 msg($('authMsg'),error?('Sorry: '+error.message):'Check your email for a password reset link.',!error)};
-$('resendBtn').onclick=async()=>{const email=$('email').value.trim();if(!email)return msg($('authMsg'),'Enter your email first, then tap Resend confirmation email.',false);
+$('resendBtn').onclick=async()=>{const email=$('email').value.trim().toLowerCase();if(!email)return msg($('authMsg'),'Enter your email first, then tap Resend confirmation email.',false);
 const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:AUTH_REDIRECT}});
 msg($('authMsg'),error?('Sorry: '+error.message):'Confirmation email resent. Please check your inbox and spam folder.',!error)};
 $('mainBtn').onclick=async()=>{
-const email=$('email').value.trim(),password=$('password').value;
+const email=$('email').value.trim().toLowerCase(),password=$('password').value;
 if(!email||!password)return msg($('authMsg'),'Enter your email and password.',false);
 $('mainBtn').disabled=true;
 try{
 if(mode==='signup'){
-const {data,error}=await sb.auth.signUp({email,password,options:{data:{role:role,first_name:$('name').value.trim()},emailRedirectTo:AUTH_REDIRECT}});
+const src=window.GGSource?GGSource.data($('howHeard').value):{how_heard:$('howHeard').value};
+const {data,error}=await sb.auth.signUp({email,password,options:{data:{role:role,first_name:$('name').value.trim(),how_heard:src.how_heard||'',source_channel:src.channel||'',utm_source:src.utm_source||'',utm_medium:src.utm_medium||'',utm_campaign:src.utm_campaign||'',utm_content:src.utm_content||'',utm_term:src.utm_term||'',referrer:src.referrer||'',landing_page:src.landing_page||'',first_seen_at:src.first_seen_at||''},emailRedirectTo:AUTH_REDIRECT}});
 if(error)throw error;
-if(data.session){showDash(data.user)}else{msg($('authMsg'),'Account created. Please check your email to confirm, then log in.',true)}
+if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){msg($('authMsg'),'This email already has a Granny Go account. Please log in instead, or tap Forgot password. One account per email, for families and Neighbours.',false)}
+else if(data.session){showDash(data.user)}else{msg($('authMsg'),'Account created. Please check your email to confirm, then log in.',true)}
 }else{
 const {data,error}=await sb.auth.signInWithPassword({email,password});
 if(error)throw error;showDash(data.user)}
-}catch(e){msg($('authMsg'),'Sorry: '+e.message,false)}
+}catch(e){msg($('authMsg'),/already|registered|exists/i.test(e.message||'')?'This email already has a Granny Go account. Please log in instead, or tap Forgot password. One account per email, for families and Neighbours.':'Sorry: '+e.message,false)}
 $('mainBtn').disabled=false};
 function showDash(user){currentUser=user;const meta=user.user_metadata||{};const r=meta.role||role;
 $('authCard').classList.add('hidden');
@@ -147,7 +152,7 @@ document.querySelectorAll('.logout').forEach(b=>b.onclick=async()=>{await sb.aut
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function saveFamilyNote(kind,notes){
 const meta=(currentUser&&currentUser.user_metadata)||{};
-const body={first_name:meta.first_name||'Account',last_name:'',email:currentUser?currentUser.email:$('email').value.trim(),phone:'',neighbourhood:'',postal_area:'',visit_for:'',recipient_first_name:'',senior_age_range:'',interests:[],languages:'',plan_interest:'not_sure',notes:kind+'\n'+notes,consent:true};
+const body={first_name:meta.first_name||'Account',last_name:'',email:currentUser?currentUser.email:$('email').value.trim(),phone:'',neighbourhood:'',postal_area:'',visit_for:'',recipient_first_name:'',senior_age_range:'',interests:[],languages:'',plan_interest:'not_sure',notes:kind+'\n'+notes+(window.GGSource?'\n'+GGSource.line(''):''),consent:true};
 const r=await fetch(SB_URL+'/rest/v1/family_requests',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
 if(!r.ok)throw new Error(await r.text())}
 $('visitDone').onchange=()=>$('reviewTipForm').classList.toggle('hidden',!$('visitDone').checked);
@@ -162,7 +167,7 @@ msg($('tipMsg'),'✓ Thank you. Your review is saved'+(tip>0?(' and your $'+tip.
 catch(e){msg($('tipMsg'),'Sorry, your review and tip did not go through. Please email hello@grannygo.ca.',false)}};
 $('ideaBtn').onclick=async()=>{
 const meta=(currentUser&&currentUser.user_metadata)||{};
-const body={neighbor_name:meta.first_name||'',neighbor_email:currentUser?currentUser.email:'',title:$('ideaTitle').value.trim(),category:$('ideaCat').value,detail:$('ideaDetail').value.trim(),format:$('ideaFormat').value,max_people:null,duration_hours:Number($('ideaDuration').value),price_per_person_hour:Number($('ideaPrice').value),area:$('ideaArea').value.trim(),availability:$('ideaAvail').value.trim(),status:'pending_review'};
+const body={neighbor_name:meta.first_name||'',neighbor_email:currentUser?currentUser.email:'',title:$('ideaTitle').value.trim(),category:$('ideaCat').value,detail:$('ideaDetail').value.trim()+(window.GGSource?'\n'+GGSource.line(''):''),format:$('ideaFormat').value,max_people:null,duration_hours:Number($('ideaDuration').value),price_per_person_hour:Number($('ideaPrice').value),area:$('ideaArea').value.trim(),availability:$('ideaAvail').value.trim(),status:'pending_review'};
 if(!body.title||body.price_per_person_hour<20)return msg($('ideaMsg'),'Add a title and a price of at least $20 per person per hour.',false);
 try{const r=await fetch(SB_URL+'/rest/v1/hangout_ideas',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
 if(!r.ok)throw new Error(await r.text());

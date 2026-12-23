@@ -118,6 +118,9 @@
         <option value="connect_plan">Connect Plan</option>
       </select>
     </label>
+    <label>How did you hear about Granny Go?
+      <select name="how_heard"><option value="">Choose…</option><option>Reddit</option><option>Facebook</option><option>Instagram</option><option>LinkedIn</option><option>Google search</option><option>Friend or family</option><option>Poster or flyer</option><option>Kijiji</option><option>Other</option><option>Prefer not to say</option></select>
+    </label>
     <label>Anything else we should know?
       <textarea name="notes" rows="3"></textarea>
     </label>
@@ -132,11 +135,13 @@
   </form>
 </div>
 
+<script src="source-tracking.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
 <script>
   const sb = supabase.createClient('https://hlwqarknqzombffpgvpd.supabase.co', 'sb_publishable_Yi-CeouDgzcWeujXFHTOJg_oBn78vO1');
   const form = document.getElementById('family-form');
   const msg = document.getElementById('form-msg');
+  if (window.GGSource) GGSource.prefill(form.how_heard);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -147,7 +152,7 @@
     const { error } = await sb.from('family_requests').insert({
       first_name: f.first_name.value.trim(),
       last_name: f.last_name.value.trim(),
-      email: f.email.value.trim(),
+      email: f.email.value.trim().toLowerCase(),
       phone: f.phone.value.trim(),
       neighbourhood: f.neighbourhood.value.trim(),
       postal_area: f.postal_area.value.trim().toUpperCase().slice(0, 3),
@@ -157,12 +162,14 @@
       interests: interests,
       languages: f.languages.value.trim(),
       plan_interest: f.plan_interest.value,
-      notes: [f.notes.value.trim(), f.other_help.value.trim() ? 'Other help: ' + f.other_help.value.trim() : '', f.preferred_times.value.trim() ? 'Preferred days/times: ' + f.preferred_times.value.trim() : '', 'How often: ' + f.frequency.value].filter(Boolean).join('\n'),
+      notes: [f.notes.value.trim(), f.other_help.value.trim() ? 'Other help: ' + f.other_help.value.trim() : '', f.preferred_times.value.trim() ? 'Preferred days/times: ' + f.preferred_times.value.trim() : '', 'How often: ' + f.frequency.value, window.GGSource ? GGSource.line(f.how_heard.value) : ('How heard: ' + f.how_heard.value)].filter(Boolean).join('\n'),
       consent: f.consent.checked
     });
 
     if (error) {
-      msg.textContent = 'Something went wrong. Please try again.';
+      msg.textContent = (error.code === '23505' || /duplicate|unique/i.test(error.message || ''))
+        ? 'This email has already been submitted. We already have your request — no need to send it again.'
+        : 'Something went wrong. Please try again.';
       console.error(error);
       return;
     }

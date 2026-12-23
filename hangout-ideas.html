@@ -14,6 +14,7 @@ return `<div class="card" style="display:flex;gap:24px;flex-wrap:wrap;background
 <label style="display:block;margin:12px 0 6px;font-weight:700">Anything we should know?</label><textarea id="su-notes" placeholder="Mobility, favourite meeting spot, language…" style="width:100%;padding:12px;border:2px solid #FFD278;border-radius:14px;font-family:inherit"></textarea>
 <p><button type="button" id="su-btn" style="background:#D9822B;color:#fff;border:0;padding:12px 20px;border-radius:999px;font-weight:800;cursor:pointer;font-family:inherit">Sign up</button></p>
 <div id="su-msg"></div></div></div>
+<script src="source-tracking.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
 <script>
 (function(){var SB_URL='https://hlwqarknqzombffpgvpd.supabase.co',SB_KEY='sb_publishable_Yi-CeouDgzcWeujXFHTOJg_oBn78vO1';
@@ -29,7 +30,7 @@ document.getElementById('signup-card').scrollIntoView({behavior:'smooth'});});
 document.getElementById('su-btn').onclick=async function(){
 if(!user){document.getElementById('signup-login').style.display='block';return}
 var meta=user.user_metadata||{};
-var body={first_name:meta.first_name||'Account',last_name:'',email:user.email,phone:'',neighbourhood:'',postal_area:'',visit_for:'',recipient_first_name:'',senior_age_range:'',interests:[],languages:'',plan_interest:'not_sure',notes:'HANGOUT SIGN-UP\nIdea: '+title+'\nNeighbour: '+neighbour+'\nPreferred date: '+(document.getElementById('su-date').value||'flexible')+'\nPeople: '+document.getElementById('su-people').value+'\nNotes: '+document.getElementById('su-notes').value.trim(),consent:true};
+var body={first_name:meta.first_name||'Account',last_name:'',email:user.email,phone:'',neighbourhood:'',postal_area:'',visit_for:'',recipient_first_name:'',senior_age_range:'',interests:[],languages:'',plan_interest:'not_sure',notes:'HANGOUT SIGN-UP\nIdea: '+title+'\nNeighbour: '+neighbour+'\nPreferred date: '+(document.getElementById('su-date').value||'flexible')+'\nPeople: '+document.getElementById('su-people').value+'\nNotes: '+document.getElementById('su-notes').value.trim()+(window.GGSource?'\n'+GGSource.line((meta&&meta.how_heard)||''):''),consent:true};
 try{var r=await fetch(SB_URL+'/rest/v1/family_requests',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
 if(!r.ok)throw new Error(await r.text());
 document.getElementById('su-msg').innerHTML='<p><strong>✓ You are signed up.</strong> We will reply once your Neighbour confirms. No payment yet.</p>';}
