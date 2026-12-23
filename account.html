@@ -30,10 +30,10 @@ footer{background:#2E4A34;color:#F3F1E4;padding:24px 20px}footer a{color:#FFD278
 <div id="nameWrap" class="hidden"><label>Your first name</label><input id="name" autocomplete="given-name"></div>
 <label>Email</label><input id="email" type="email" autocomplete="email" required>
 <label>Password</label><input id="password" type="password" autocomplete="current-password" required>
-<p class="muted" id="roleHint">Family account: request Hangout Ideas and add a tip after a visit.</p>
 <p><button class="primary" id="mainBtn" type="button">Log in</button>
 <button class="ghost" id="switchBtn" type="button">Create an account</button>
-<button class="ghost" id="resetBtn" type="button">Forgot password</button></p>
+<button class="ghost" id="resetBtn" type="button">Forgot password</button>
+<button class="ghost" id="resendBtn" type="button">Resend confirmation email</button></p>
 <div id="authMsg"></div></section>
 
 <section id="familyDash" class="hidden">
@@ -90,12 +90,12 @@ footer{background:#2E4A34;color:#F3F1E4;padding:24px 20px}footer a{color:#FFD278
 <script>
 const SB_URL='https://hlwqarknqzombffpgvpd.supabase.co';
 const SB_KEY='sb_publishable_Yi-CeouDgzcWeujXFHTOJg_oBn78vO1';
+const AUTH_REDIRECT='https://grannygo.ca/account.html';
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 let role='family',mode='login',tip=10,currentUser=null;
 function msg(el,text,ok){el.innerHTML='<div class="'+(ok?'ok':'err')+'">'+text+'</div>'}
-function setRole(r){role=r;$('tFamily').classList.toggle('on',r==='family');$('tNeighbour').classList.toggle('on',r==='neighbour');
-$('roleHint').textContent=r==='family'?'Family account: request Hangout Ideas and add a tip after a visit.':'Neighbour account: suggest Hangout Ideas and see earnings and tips.'}
+function setRole(r){role=r;$('tFamily').classList.toggle('on',r==='family');$('tNeighbour').classList.toggle('on',r==='neighbour')}
 $('tFamily').onclick=()=>setRole('family');$('tNeighbour').onclick=()=>setRole('neighbour');
 $('switchBtn').onclick=()=>{mode=mode==='login'?'signup':'login';
 $('authTitle').textContent=mode==='login'?'Log in':'Create your account';
@@ -104,15 +104,18 @@ $('switchBtn').textContent=mode==='login'?'Create an account':'I already have an
 $('nameWrap').classList.toggle('hidden',mode==='login');
 $('password').autocomplete=mode==='login'?'current-password':'new-password'};
 $('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email)return msg($('authMsg'),'Enter your email first, then tap Forgot password.',false);
-const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/account.html'});
+const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:AUTH_REDIRECT});
 msg($('authMsg'),error?('Sorry: '+error.message):'Check your email for a password reset link.',!error)};
+$('resendBtn').onclick=async()=>{const email=$('email').value.trim();if(!email)return msg($('authMsg'),'Enter your email first, then tap Resend confirmation email.',false);
+const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:AUTH_REDIRECT}});
+msg($('authMsg'),error?('Sorry: '+error.message):'Confirmation email resent. Please check your inbox and spam folder.',!error)};
 $('mainBtn').onclick=async()=>{
 const email=$('email').value.trim(),password=$('password').value;
 if(!email||!password)return msg($('authMsg'),'Enter your email and password.',false);
 $('mainBtn').disabled=true;
 try{
 if(mode==='signup'){
-const {data,error}=await sb.auth.signUp({email,password,options:{data:{role:role,first_name:$('name').value.trim()},emailRedirectTo:location.origin+'/account.html'}});
+const {data,error}=await sb.auth.signUp({email,password,options:{data:{role:role,first_name:$('name').value.trim()},emailRedirectTo:AUTH_REDIRECT}});
 if(error)throw error;
 if(data.session){showDash(data.user)}else{msg($('authMsg'),'Account created. Please check your email to confirm, then log in.',true)}
 }else{
