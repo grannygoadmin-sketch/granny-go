@@ -121,7 +121,28 @@
     <label>How did you hear about Granny Go?
       <select name="how_heard"><option value="">Choose…</option><option>Reddit</option><option>Facebook</option><option>Instagram</option><option>LinkedIn</option><option>Google search</option><option>Friend or family</option><option>Poster or flyer</option><option>Kijiji</option><option>Other</option><option>Prefer not to say</option></select>
     </label>
-    <label>Anything else we should know?
+    <fieldset style="border:2px solid #D9822B;background:#F3F1E4;border-radius:18px;padding:18px;margin:18px 0"><legend style="font-family:'Baloo 2',cursive;color:#2E4A34;font-size:22px;padding:0 8px">Senior consent and safety</legend>
+<p><strong>Who is requesting this visit?</strong></p>
+<label><input type="radio" name="f_requester" value="senior_self" required> I am the senior requesting this visit for myself.</label>
+<label><input type="radio" name="f_requester" value="for_loved_one" required> I am requesting this visit for my loved one.</label>
+<div id="f_loved" hidden>
+<label>Your relationship to your loved one <input name="f_relationship" placeholder="e.g. daughter, son, spouse, friend"></label>
+<p><strong>Does your loved one know about this visit and agree to it?</strong></p>
+<label><input type="radio" name="f_senior_agrees" value="yes"> Yes, they know and agree.</label>
+<label><input type="radio" name="f_senior_agrees" value="not_yet"> Not yet — please contact me first before booking.</label>
+<p><strong>Are you their Power of Attorney (POA) or legal guardian?</strong></p>
+<label><input type="radio" name="f_poa" value="yes"> Yes</label>
+<label><input type="radio" name="f_poa" value="no"> No</label>
+<label><input type="radio" name="f_poa" value="not_applicable"> Not applicable / they make their own decisions</label>
+<p>We may ask for proof of POA or guardianship only if it is needed for a booking decision. Please do not upload legal documents until we ask through a secure process.</p></div>
+<p><strong>Emergency contact</strong></p>
+<label>Emergency contact name <input name="f_em_name" required></label>
+<label>Relationship <input name="f_em_rel" required></label>
+<label>Phone number <input name="f_em_phone" type="tel" required></label>
+<p>We use this only if there is an emergency during a visit. In an emergency, call 911 first.</p>
+<label><input type="checkbox" name="f_visit_confirm" required> <span id="f_visit_text">I confirm my loved one (or I, if requesting for myself) understands this is a non-medical companion visit and agrees to this visit. I will tell Granny Go before the visit if anything changes.</span></label>
+<label><input type="checkbox" name="f_medical_confirm" required> <span id="f_medical_text">I understand Granny Go Neighbours provide non-medical companionship only. They do not give medication, personal care, lifting or transfers, medical advice, or make medical decisions. If my loved one needs medical or personal care, I will arrange a qualified provider.</span></label>
+</fieldset><label>Anything else we should know?
       <textarea name="notes" rows="3"></textarea>
     </label>
 
