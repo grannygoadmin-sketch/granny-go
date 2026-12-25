@@ -110,7 +110,7 @@
 <header class="hero">
   <div class="wrap">
     <h1>Find a Neighbour <em>for today.</em></h1>
-    <p>Choose what you need, and see which Neighbours are available. You don't need an account to browse. You'll only sign up when you're ready to book.</p>
+    <p>First choose the activities you need. You'll only see Neighbours who offer all of them. Each activity is 1 hour; one activity only means a 2-hour visit of that activity. You don't need an account to browse.</p>
   </div>
 </header>
 
@@ -336,7 +336,7 @@
     }
 
     const list = data.filter(n => {
-      if (filters.tasks && filters.tasks.length && !filters.tasks.some(t => (n.tasks || []).includes(t))) return false;
+      if (filters.tasks && filters.tasks.length && !filters.tasks.every(t => (n.tasks || []).includes(t))) return false;
       if (filters.area && filters.area !== 'any' && n.area !== filters.area) return false;
       if (filters.language && !(n.languages || '').toLowerCase().includes(filters.language.toLowerCase())) return false;
       if (filters.rate && filters.rate !== 'any') {
@@ -346,9 +346,10 @@
       return true;
     });
 
+    const est = n => { const t=(filters.tasks&&filters.tasks.length)?filters.tasks:(n.tasks||[]); if(!t.length) return Number(n.hourly_rate)*2*1.11; const hrs=t.length===1?2:1; return t.reduce((sum,k)=>sum+hrs*Number((n.service_prices||{})[k]||n.hourly_rate),0)*1.11; };
     const score = n => (Number(n.review_count) || 0) * 2 + (Number(n.repeat_bookings) || 0) * 3 + (Number(n.rating) || 0);
-    if (filters.sort === 'price_low') list.sort((a, b) => a.hourly_rate - b.hourly_rate);
-    else if (filters.sort === 'price_high') list.sort((a, b) => b.hourly_rate - a.hourly_rate);
+    if (filters.sort === 'price_low') list.sort((a, b) => est(a) - est(b));
+    else if (filters.sort === 'price_high') list.sort((a, b) => est(b) - est(a));
     else list.sort((a, b) => score(b) - score(a));
 
     count.textContent = list.length + ' Neighbour' + (list.length === 1 ? '' : 's') + ' found';
@@ -366,7 +367,7 @@
           <h3>${esc(n.display_name)}</h3>
           <div class="meta">${esc(n.area_label || '')} · ${esc(n.languages || '')}</div>
           <div class="chips">${(n.tasks || []).map(t => `<span class="chip">${esc(t.replace(/_/g, ' '))}</span>`).join('')}</div>
-          <div class="rate">$${(Number(n.hourly_rate) * 1.11).toFixed(2)}/hr</div>
+          <div class="rate">$${est(n).toFixed(2)} estimated final price</div><div class="total">${(filters.tasks&&filters.tasks.length===1)?'2 hours of your selected activity':(filters.tasks&&filters.tasks.length>1)?filters.tasks.length+' activities, 1 hour each':'Visits from 2 hours'} · final price confirmed before booking</div>
           <div class="actions">
             <a href="family.html" class="btn btn-ghost btn-small">Request this Neighbour</a>
             <a href="family.html" class="btn btn-forest btn-small">I need a companion</a>

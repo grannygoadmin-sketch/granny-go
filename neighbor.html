@@ -29,7 +29,7 @@
 <div class="wrap">
   
   <h1>I'd like to be a Neighbour</h1>
-  <p class="lead">Tell us about yourself and how you'd like to help. Set your own hourly rate, and we'll help you get started.</p>
+  <p class="lead">Tell us about yourself and how you'd like to help. Set your own price for each service you offer, and we'll help you get started.</p>
   <div class="note">No cost to join. We review every profile. ID and background checks are completed before your first visit — not at signup. Please don't include medical details.</div>
 
   <form id="neighbor-form">
@@ -65,22 +65,31 @@
       <legend>What can you offer? (tick all that apply)</legend>
       <p><strong>At home</strong></p>
       <label><input type="checkbox" name="skills" value="conversation"> Conversation and company</label>
+      <label class="svc-price" data-for="conversation" hidden>Your price for Conversation and company ($/hr, from $18, no cap)<input type="number" name="price_conversation" min="18" step="0.50" placeholder="e.g. 20"></label>
       <label><input type="checkbox" name="skills" value="games"> Games, cards or hobbies</label>
+      <label class="svc-price" data-for="games" hidden>Your price for Games, cards or hobbies ($/hr, from $18, no cap)<input type="number" name="price_games" min="18" step="0.50" placeholder="e.g. 20"></label>
       <label><input type="checkbox" name="skills" value="tech_help"> Tech help (phone, video calls)</label>
+      <label class="svc-price" data-for="tech_help" hidden>Your price for Tech help (phone, video calls) ($/hr, from $18, no cap)<input type="number" name="price_tech_help" min="18" step="0.50" placeholder="e.g. 20"></label>
       <label><input type="checkbox" name="skills" value="language"> Language conversation</label>
+      <label class="svc-price" data-for="language" hidden>Your price for Language conversation ($/hr, from $18, no cap)<input type="number" name="price_language" min="18" step="0.50" placeholder="e.g. 20"></label>
       <p><strong>Out together</strong></p>
       <label><input type="checkbox" name="skills" value="walk"> A walk or outing</label>
+      <label class="svc-price" data-for="walk" hidden>Your price for A walk or outing ($/hr, from $18, no cap)<input type="number" name="price_walk" min="18" step="0.50" placeholder="e.g. 20"></label>
       <label><input type="checkbox" name="skills" value="pet_walking"> Walk the dog together / pet walking during a visit</label>
+      <label class="svc-price" data-for="pet_walking" hidden>Your price for Walk the dog together / pet walking during a visit ($/hr, from $18, no cap)<input type="number" name="price_pet_walking" min="18" step="0.50" placeholder="e.g. 20"></label>
       <label><input type="checkbox" name="skills" value="cafe"> Café or coffee</label>
+      <label class="svc-price" data-for="cafe" hidden>Your price for Café or coffee ($/hr, from $18, no cap)<input type="number" name="price_cafe" min="18" step="0.50" placeholder="e.g. 20"></label>
       <label><input type="checkbox" name="skills" value="groceries_together"> Shopping together for groceries</label>
+      <label class="svc-price" data-for="groceries_together" hidden>Your price for Shopping together for groceries ($/hr, from $18, no cap)<input type="number" name="price_groceries_together" min="18" step="0.50" placeholder="e.g. 20"></label>
       <label><input type="checkbox" name="skills" value="appointment_company"> Company at a hospital or medical appointment</label>
+      <label class="svc-price" data-for="appointment_company" hidden>Your price for Company at a hospital or medical appointment ($/hr, from $18, no cap)<input type="number" name="price_appointment_company" min="18" step="0.50" placeholder="e.g. 20"></label>
       <p><strong>Errands</strong></p>
       <label><input type="checkbox" name="skills" value="pickups"> Pickups and drop-offs</label>
+      <label class="svc-price" data-for="pickups" hidden>Your price for Pickups and drop-offs ($/hr, from $18, no cap)<input type="number" name="price_pickups" min="18" step="0.50" placeholder="e.g. 20"></label>
       <label><input type="checkbox" name="skills" value="everyday_errands"> Everyday errands, on foot or by transit</label>
+      <label class="svc-price" data-for="everyday_errands" hidden>Your price for Everyday errands, on foot or by transit ($/hr, from $18, no cap)<input type="number" name="price_everyday_errands" min="18" step="0.50" placeholder="e.g. 20"></label>
     </fieldset>
-    <label>Your hourly rate (starting from $18 — set a higher rate as you earn reviews and repeat bookings)
-      <input name="hourly_rate" id="hourly-rate" type="number" min="18" step="0.50" value="25" required>
-    </label>
+    <p class="note">Each service has its own price. A visit is 1 hour per selected activity; one activity only means a 2-hour visit of that activity. You can change your services and prices anytime in your Neighbour dashboard — changes apply to future bookings only. Hangout Ideas are separate, with their own pricing.</p>
     <label>When are you usually available?
       <input name="availability" placeholder="e.g. weekday afternoons, weekends">
     </label>
@@ -144,11 +153,15 @@
   const form = document.getElementById('neighbor-form');
   const msg = document.getElementById('form-msg');
   if (window.GGSource) GGSource.prefill(form.how_heard);
+  form.querySelectorAll('input[name="skills"]').forEach(c=>c.addEventListener('change',()=>{const p=form.querySelector('.svc-price[data-for="'+c.value+'"]'); if(p){p.hidden=!c.checked; p.querySelector('input').required=c.checked;}}));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     msg.textContent = 'Sending...';
     const f = form;
     const skills = [...f.querySelectorAll('input[name="skills"]:checked')].map(c => c.value);
+    const servicePrices = {};
+    for (const sk of skills) { const v = Number(f['price_'+sk].value); if (!v || v < 18) { msg.textContent = 'Please set a price of at least $18/hr for each service you ticked.'; return; } servicePrices[sk] = v; }
+    if (!skills.length) { msg.textContent = 'Please tick at least one service you can offer, and set its price.'; return; }
 
     const { error } = await sb.from('neighbor_applications').insert({
       first_name: f.first_name.value.trim(),
@@ -162,9 +175,9 @@
       languages: f.language_levels.value.trim(),
       skills: skills,
       availability: f.availability.value.trim(),
-      hourly_rate: Number(f.hourly_rate.value),
+      hourly_rate: Math.min(...Object.values(servicePrices)),
       how_heard: f.how_heard.value.trim() || (window.GGSource ? GGSource.channel() : ''),
-      notes: [f.notes.value.trim(),'About: '+f.about.value.trim(),'Experience: '+f.experience.value.trim(),'Visit like: '+f.visit_like.value.trim(),f.wont_do.value.trim()?'Rather not do: '+f.wont_do.value.trim():'',f.video_url.value.trim()?'Video: '+f.video_url.value.trim()+' (public consent: '+(f.video_consent.checked?'yes':'no')+')':'','Travel areas: '+f.travel_areas.value.trim(),'Travel: '+f.travel_method.value,'Earliest start: '+f.earliest_start.value,'Hours/week: '+f.hours_week.value.trim(),'Experience level: '+f.experience_level.value+' ('+f.experience_years.value.trim()+' years)','Language levels: '+f.language_levels.value.trim(),f.certifications.value.trim()?'Certifications: '+f.certifications.value.trim():'','Comfortable: '+[...f.querySelectorAll('input[name=comfort]:checked')].map(c=>c.value).join(', '),'Work eligible Canada: '+f.work_eligible.value,f.reference.value.trim()?'Reference: '+f.reference.value.trim():'','Safety quiz: passed','Screening agreement: yes', window.GGSource ? GGSource.line(f.how_heard.value.trim()) : ''].filter(Boolean).join('\n'),
+      notes: ['Service prices ($/hr): '+Object.entries(servicePrices).map(([k,v])=>k+' $'+v).join('; '),f.notes.value.trim(),'About: '+f.about.value.trim(),'Experience: '+f.experience.value.trim(),'Visit like: '+f.visit_like.value.trim(),f.wont_do.value.trim()?'Rather not do: '+f.wont_do.value.trim():'',f.video_url.value.trim()?'Video: '+f.video_url.value.trim()+' (public consent: '+(f.video_consent.checked?'yes':'no')+')':'','Travel areas: '+f.travel_areas.value.trim(),'Travel: '+f.travel_method.value,'Earliest start: '+f.earliest_start.value,'Hours/week: '+f.hours_week.value.trim(),'Experience level: '+f.experience_level.value+' ('+f.experience_years.value.trim()+' years)','Language levels: '+f.language_levels.value.trim(),f.certifications.value.trim()?'Certifications: '+f.certifications.value.trim():'','Comfortable: '+[...f.querySelectorAll('input[name=comfort]:checked')].map(c=>c.value).join(', '),'Work eligible Canada: '+f.work_eligible.value,f.reference.value.trim()?'Reference: '+f.reference.value.trim():'','Safety quiz: passed','Screening agreement: yes', window.GGSource ? GGSource.line(f.how_heard.value.trim()) : ''].filter(Boolean).join('\n'),
       consent: f.consent.checked
     });
 
