@@ -23,14 +23,26 @@
   fieldset label{flex-direction:row;align-items:center;font-weight:600;font-size:14.5px;gap:10px;}
   button{margin-top:6px;padding:16px;border:none;border-radius:999px;background:#D9822B;color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 18px rgba(217,130,43,.35);}
   #form-msg{font-weight:700;color:#3E5B3F;min-height:1.4em;}
+  .chosen{display:none;background:#fff;border:2px solid #2E4A34;border-radius:18px;padding:16px 18px;margin-bottom:20px;line-height:1.6}
+  .chosen.show{display:block}
+  .help-dd{background:#fff;border:1px solid rgba(58,46,34,0.18);border-radius:16px;padding:14px 18px}
+  .help-dd summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none}
+  .help-dd summary::-webkit-details-marker{display:none}
+  .help-dd .grp{font-weight:800;color:#2E4A34;margin:14px 0 6px}
+  .help-dd label{flex-direction:row;align-items:center;font-weight:600;font-size:14.5px;gap:10px;padding:4px 0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{background:#FFD278;color:#3A2E22;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+  .notes-box{background:#F3F1E4;border:2px dashed #D9822B;border-radius:18px;padding:16px 18px;line-height:1.6;font-size:14px}
+  .notes-box p{margin:0 0 10px}.notes-box p:last-child{margin:0}
+  .hint{font-weight:600;font-size:13px;color:#6B6350}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3E5B3F"><link rel="apple-touch-icon" href="photos/app-icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Granny Go"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script><style>body{font-family:'Quicksand',sans-serif!important}h1,h2,h3{font-family:'Baloo 2',sans-serif!important}</style></head>
 <body><nav class="gg-nav"><style>.gg-nav{background:#F5F1E6;padding:18px 20px;font-family:Quicksand,sans-serif}.gg-nav .inner{max-width:1180px;margin:auto;display:flex;gap:18px;flex-wrap:wrap;align-items:center}.gg-nav a{color:#6B6257;text-decoration:none;font-weight:600}.gg-nav .logo{font-family:'Baloo 2',cursive;color:#3E5B3F;font-size:28px;font-weight:800}.gg-nav .dot{color:#E67E22}.gg-nav details{position:relative}.gg-nav summary{cursor:pointer;color:#3E5B3F;font-weight:700;list-style:none}.gg-nav .drop{position:absolute;background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 8px 30px #0002;display:flex;flex-direction:column;gap:12px;z-index:60;min-width:210px}.gg-nav .join{background:#E67E22;color:#fff!important;padding:11px 20px;border-radius:999px;font-weight:700}</style><div class="inner"><a class="logo" href="index.html"><span class="dot">●</span> Granny Go</a><a href="how-it-works.html">How it works</a><a href="find-a-neighbor.html">Find a Neighbour</a><a href="pricing.html">Pricing</a><a href="neighbor.html">Be a Neighbour</a><a href="hangout-ideas.html">Hangout Ideas</a><details><summary>More ▾</summary><div class="drop"><a href="meet-the-neighbors.html">Meet the Neighbours</a><a href="faq.html">FAQ</a><a href="blog.html">Blog</a></div></details><a class="join" href="family.html">I need a companion</a></div></nav>
 <div class="wrap">
   
   <h1>I need a companion</h1>
-  <p class="lead">Tell us a little about who the visits are for. We'll contact you when Granny Go is live near you.</p>
-  <div class="note">Please don't include medical details. We only use this information to contact you and match you safely.</div>
+  <p class="lead">Tell us a little about who the visits are for. Sign up as a family, confirm your email, then choose your Neighbour and book. Already signed up? <a href="account.html?next=find-a-neighbor.html">Log in</a>.</p>
+  <div class="chosen" id="chosen"></div>
 
   <form id="family-form">
     <label>Your first name
@@ -40,7 +52,11 @@
       <input name="last_name" required>
     </label>
     <label>Email
-      <input name="email" type="email" required>
+      <input name="email" type="email" required autocomplete="email">
+    </label>
+    <label>Create a password
+      <input name="password" type="password" required minlength="6" autocomplete="new-password">
+      <span class="hint">At least 6 characters. We will email you a confirmation link to verify your account.</span>
     </label>
     <label>Phone (optional)
       <input name="phone" type="tel">
@@ -75,29 +91,28 @@
       </select>
     </label>
 
-    <fieldset>
-      <legend>What would you like help with? (tick all that apply)</legend>
-      <p><strong>At home</strong></p>
+    <details class="help-dd" id="help-dd">
+      <summary>What would you like help with? (tick all that apply) <span id="help-count"></span></summary>
+      <p class="grp">At home</p>
       <label><input type="checkbox" name="interests" value="conversation"> Conversation and company</label>
       <label><input type="checkbox" name="interests" value="games"> Games, cards or hobbies</label>
       <label><input type="checkbox" name="interests" value="tech_help"> Tech help (phone, video calls)</label>
       <label><input type="checkbox" name="interests" value="language"> Language conversation</label>
-      <p><strong>Out together</strong></p>
+      <p class="grp">Out together</p>
       <label><input type="checkbox" name="interests" value="walk"> A walk or outing</label>
       <label><input type="checkbox" name="interests" value="pet_walking"> Walk the dog together / pet walking during a visit</label>
       <label><input type="checkbox" name="interests" value="cafe"> Café or coffee</label>
       <label><input type="checkbox" name="interests" value="groceries_together"> Shopping together for groceries</label>
       <label><input type="checkbox" name="interests" value="appointment_company"> Company at a hospital or medical appointment</label>
-      <p><strong>Errands</strong></p>
+      <p class="grp">Errands</p>
       <label><input type="checkbox" name="interests" value="pickups"> Pickups and drop-offs</label>
       <label><input type="checkbox" name="interests" value="everyday_errands"> Everyday errands, on foot or by transit</label>
       <label><input type="checkbox" name="interests" value="other"> Other</label>
-      <label>Please describe (optional)
+      <label style="flex-direction:column;align-items:stretch">Please describe (optional)
         <input name="other_help" maxlength="300">
       </label>
-    </fieldset>
-    <p class="note">How pricing works: each selected activity is 1 hour at your Neighbour's price for that activity. One activity only means a 2-hour visit of that activity. You see the estimated final price before booking, and if the actual time differs, the price changes only when both you and your Neighbour approve the actual time.</p>
-
+      <div class="chips" id="help-chips"></div>
+    </details>
     <label>Preferred days and times (optional)
       <input name="preferred_times" placeholder="e.g. Tuesday and Thursday afternoons">
     </label>
@@ -122,7 +137,7 @@
     <label>How did you hear about Granny Go?
       <select name="how_heard"><option value="">Choose…</option><option>Reddit</option><option>Facebook</option><option>Instagram</option><option>LinkedIn</option><option>Google search</option><option>Friend or family</option><option>Poster or flyer</option><option>Kijiji</option><option>Other</option><option>Prefer not to say</option></select>
     </label>
-    <p style="background:#F3F1E4;border:2px solid #D9822B;border-radius:18px;padding:16px 18px;margin:18px 0;line-height:1.6"><strong>Senior consent comes later.</strong> Before you book a visit, you will confirm senior consent and your emergency contact in your family dashboard. No consent is needed to sign up here.</p><label>Anything else we should know?
+<label>Anything else we should know?
       <textarea name="notes" rows="3"></textarea>
     </label>
 
@@ -131,7 +146,13 @@
       <span>I agree to receive emails from Granny Go about the launch. I can unsubscribe at any time.</span>
     </label>
 
-    <button type="submit">Send my request</button>
+    <div class="notes-box">
+      <p>Please don't include medical details. We only use this information to contact you and match you safely.</p>
+      <p>How pricing works: each selected activity is 1 hour at your Neighbour's price for that activity. One activity only means a 2-hour visit of that activity. You see the estimated final price before booking, and if the actual time differs, the price changes only when both you and your Neighbour approve the actual time.</p>
+      <p><strong>Senior consent comes later.</strong> Before you book a visit, you will confirm senior consent and your emergency contact in your family dashboard. No consent is needed to sign up here.</p>
+    </div>
+
+    <button type="submit">Sign up as a family now</button>
     <p id="form-msg"></p>
   </form>
 </div>
@@ -144,38 +165,91 @@
   const msg = document.getElementById('form-msg');
   if (window.GGSource) GGSource.prefill(form.how_heard);
 
+  // Chosen Neighbour carried over from Find a Neighbour
+  const q = new URLSearchParams(location.search);
+  const chosenNeighbour = q.get('neighbour') || '';
+  const chosenActivities = (q.get('activities') || '').split(',').filter(Boolean);
+  const chosenPrice = q.get('price') || '';
+  if (chosenNeighbour || chosenActivities.length) {
+    const box = document.getElementById('chosen');
+    box.innerHTML = '<strong>Your chosen Neighbour:</strong> ' + chosenNeighbour.replace(/[<>&"]/g,'') +
+      (chosenActivities.length ? '<br>Activities: ' + chosenActivities.join(', ').replace(/_/g,' ') : '') +
+      (chosenPrice ? '<br>Estimated final price: $' + Number(chosenPrice).toFixed(2) : '') +
+      '<br>Sign up below, confirm your email, and we will take you back to Find a Neighbour to book and confirm.';
+    box.classList.add('show');
+    chosenActivities.forEach(a => { const c = form.querySelector('input[name="interests"][value="' + a + '"]'); if (c) c.checked = true; });
+  }
+
+  // Help dropdown chips + count
+  const chips = document.getElementById('help-chips');
+  const count = document.getElementById('help-count');
+  function refreshHelp() {
+    const sel = [...form.querySelectorAll('input[name="interests"]:checked')];
+    count.textContent = sel.length ? '(' + sel.length + ' selected)' : '';
+    chips.innerHTML = sel.map(c => '<span class="chip">' + c.parentElement.textContent.trim() + '</span>').join('');
+  }
+  form.querySelectorAll('input[name="interests"]').forEach(c => c.addEventListener('change', refreshHelp));
+  refreshHelp();
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    msg.textContent = 'Sending...';
     const f = form;
+    const email = f.email.value.trim().toLowerCase();
     const interests = [...f.querySelectorAll('input[name="interests"]:checked')].map(c => c.value);
-
-    const { error } = await sb.from('family_requests').insert({
-      first_name: f.first_name.value.trim(),
-      last_name: f.last_name.value.trim(),
-      email: f.email.value.trim().toLowerCase(),
-      phone: f.phone.value.trim(),
-      neighbourhood: f.neighbourhood.value.trim(),
-      postal_area: f.postal_area.value.trim().toUpperCase().slice(0, 3),
-      visit_for: f.visit_for.value,
-      recipient_first_name: f.recipient_first_name.value.trim(),
-      senior_age_range: f.senior_age_range.value,
-      interests: interests,
-      languages: f.languages.value.trim(),
-      plan_interest: f.plan_interest.value,
-      notes: [f.notes.value.trim(), f.other_help.value.trim() ? 'Other help: ' + f.other_help.value.trim() : '', f.preferred_times.value.trim() ? 'Preferred days/times: ' + f.preferred_times.value.trim() : '', 'How often: ' + f.frequency.value, window.GGSource ? GGSource.line(f.how_heard.value) : ('How heard: ' + f.how_heard.value)].filter(Boolean).join('\n'),
-      consent: f.consent.checked
-    });
-
-    if (error) {
-      msg.textContent = (error.code === '23505' || /duplicate|unique/i.test(error.message || ''))
-        ? 'This email has already been submitted. We already have your request — no need to send it again.'
-        : 'Something went wrong. Please try again.';
-      console.error(error);
-      return;
+    msg.textContent = 'Creating your family account...';
+    try {
+      const src = window.GGSource ? GGSource.data(f.how_heard.value) : { how_heard: f.how_heard.value };
+      const { data, error } = await sb.auth.signUp({
+        email: email,
+        password: f.password.value,
+        options: {
+          data: { role: 'family', first_name: f.first_name.value.trim(), last_name: f.last_name.value.trim(),
+            how_heard: src.how_heard || '', source_channel: src.channel || '',
+            utm_source: src.utm_source || '', utm_medium: src.utm_medium || '', utm_campaign: src.utm_campaign || '',
+            utm_content: src.utm_content || '', utm_term: src.utm_term || '', referrer: src.referrer || '',
+            landing_page: src.landing_page || '', first_seen_at: src.first_seen_at || '' },
+          emailRedirectTo: 'https://grannygo.ca/account.html'
+        }
+      });
+      if (error) throw error;
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        msg.innerHTML = 'This email already has a Granny Go account. Please <a href="account.html?next=find-a-neighbor.html">log in</a> instead. One account per email, for families and Neighbours.';
+        return;
+      }
+      // Save the family details (duplicate request rows are fine to skip)
+      const { error: reqError } = await sb.from('family_requests').insert({
+        first_name: f.first_name.value.trim(),
+        last_name: f.last_name.value.trim(),
+        email: email,
+        phone: f.phone.value.trim(),
+        neighbourhood: f.neighbourhood.value.trim(),
+        postal_area: f.postal_area.value.trim().toUpperCase().slice(0, 3),
+        visit_for: f.visit_for.value,
+        recipient_first_name: f.recipient_first_name.value.trim(),
+        senior_age_range: f.senior_age_range.value,
+        interests: interests,
+        languages: f.languages.value.trim(),
+        plan_interest: f.plan_interest.value,
+        notes: [f.notes.value.trim(),
+          chosenNeighbour ? 'Chosen Neighbour: ' + chosenNeighbour + (chosenActivities.length ? ' | Activities: ' + chosenActivities.join(', ') : '') + (chosenPrice ? ' | Estimated final price: $' + Number(chosenPrice).toFixed(2) : '') : '',
+          f.other_help.value.trim() ? 'Other help: ' + f.other_help.value.trim() : '',
+          f.preferred_times.value.trim() ? 'Preferred days/times: ' + f.preferred_times.value.trim() : '',
+          'How often: ' + f.frequency.value,
+          window.GGSource ? GGSource.line(f.how_heard.value) : ('How heard: ' + f.how_heard.value)].filter(Boolean).join('\n'),
+        consent: f.consent.checked
+      });
+      if (reqError && reqError.code !== '23505') console.error(reqError);
+      try { localStorage.setItem('gg_after_login', 'find-a-neighbor.html'); } catch (err) {}
+      msg.textContent = data.session
+        ? 'Welcome to Granny Go! Taking you to Find a Neighbour to book...'
+        : 'Account created. Please check your email to confirm your account, then log in to book. Taking you to Find a Neighbour...';
+      setTimeout(() => { location.href = 'find-a-neighbor.html?welcome=family'; }, 1600);
+    } catch (err) {
+      console.error(err);
+      msg.textContent = /already|registered|exists/i.test(err.message || '')
+        ? 'This email already has a Granny Go account. Please log in instead.'
+        : 'Something went wrong: ' + (err.message || 'please try again.');
     }
-    msg.textContent = "Thanks! We'll be in touch when we launch near you.";
-    f.reset();
   });
 </script>
 <footer style="background:#2E4A34;color:#F3F1E4;padding:28px 20px;font-family:Quicksand,sans-serif"><div style="max-width:620px;margin:0 auto;line-height:1.7">Contact: <a href="mailto:grannygo.admin@gmail.com" style="color:#F3F1E4">grannygo.admin@gmail.com</a><br><a href="https://www.linkedin.com/company/granny-go/" style="color:#F3F1E4">LinkedIn</a> · <a href="https://www.facebook.com/profile.php?id=61597530219561" style="color:#F3F1E4">Facebook</a></div></footer></body>

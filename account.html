@@ -161,6 +161,7 @@ if(error)throw error;showDash(data.user)}
 }catch(e){msg($('authMsg'),/already|registered|exists/i.test(e.message||'')?'This email already has a Granny Go account. Please log in instead, or tap Forgot password. One account per email, for families and Neighbours.':'Sorry: '+e.message,false)}
 $('mainBtn').disabled=false};
 function showDash(user){currentUser=user;const meta=user.user_metadata||{};const r=meta.role||role;
+try{const dest=new URLSearchParams(location.search).get('next')||localStorage.getItem('gg_after_login');localStorage.removeItem('gg_after_login');if(dest&&r==='family'&&dest.indexOf('find-a-neighbor.html')===0){location.href=dest;return}}catch(e){}
 $('authCard').classList.add('hidden');
 $('familyDash').classList.toggle('hidden',r!=='family');
 $('neighbourDash').classList.toggle('hidden',r!=='neighbour');

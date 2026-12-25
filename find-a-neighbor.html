@@ -110,7 +110,7 @@
 <header class="hero">
   <div class="wrap">
     <h1>Find a Neighbour <em>for today.</em></h1>
-    <p>First choose the activities you need. You'll only see Neighbours who offer all of them. Each activity is 1 hour; one activity only means a 2-hour visit of that activity. You don't need an account to browse.</p>
+    <p>First choose the activities you need. You'll only see Neighbours who offer all of them. Each activity is 1 hour; one activity only means a 2-hour visit of that activity. You don't need an account to browse. When you find your Neighbour, sign up or log in, then come back here to book and confirm.</p>
   </div>
 </header>
 
@@ -237,7 +237,8 @@
       <div class="results" id="results">
         <div class="empty">
           <h3>Our first Neighbours are being screened.</h3>
-          <p>Use the filters to choose what you need today. Granny Go is launching across Toronto and the GTA, and Neighbours will appear here as soon as they're available.</p>
+          <p>Use the filters to choose what you need today. Granny Go is launching across Toronto and the GTA, and Neighbours will appear here as soon as they're available. You can sign up as a family now so you are ready to book.</p>
+          <p><a href="family.html" class="btn btn-forest btn-small">Sign up as a family now</a> <a href="account.html?next=find-a-neighbor.html" class="btn btn-ghost btn-small">Log in</a></p>
         </div>
       </div>
     </section>
@@ -295,7 +296,11 @@
     otherText.required = false;
     document.getElementById('date').value = new Date().toISOString().slice(0, 10);
     updateCounts();
-    loadNeighbors();
+    if (new URLSearchParams(location.search).get('welcome') === 'family') {
+    thanks.textContent = 'Welcome to Granny Go! Please confirm your email, then log in to book and confirm your visit. Before every visit, you will confirm senior consent in your family dashboard.';
+    thanks.classList.add('show');
+  }
+  loadNeighbors();
   });
 
   form.addEventListener('submit', async (e) => {
@@ -369,8 +374,8 @@
           <div class="chips">${(n.tasks || []).map(t => `<span class="chip">${esc(t.replace(/_/g, ' '))}</span>`).join('')}</div>
           <div class="rate">$${est(n).toFixed(2)} estimated final price</div><div class="total">${(filters.tasks&&filters.tasks.length===1)?'2 hours of your selected activity':(filters.tasks&&filters.tasks.length>1)?filters.tasks.length+' activities, 1 hour each':'Visits from 2 hours'} · final price confirmed before booking</div>
           <div class="actions">
-            <a href="family.html" class="btn btn-ghost btn-small">Request this Neighbour</a>
-            <a href="family.html" class="btn btn-forest btn-small">I need a companion</a>
+            <a href="family.html?neighbour=${encodeURIComponent(n.display_name)}&activities=${encodeURIComponent((filters.tasks&&filters.tasks.length?filters.tasks:(n.tasks||[])).join(','))}&price=${est(n).toFixed(2)}" class="btn btn-forest btn-small">Continue to book</a>
+            <a href="account.html?next=find-a-neighbor.html" class="btn btn-ghost btn-small">Log in to book</a>
           </div>
         </div>
       </article>`).join('');
