@@ -41,7 +41,7 @@
 <div class="wrap">
   
   <h1>I need a companion</h1>
-  <p class="lead">Tell us a little about who the visits are for. Sign up as a family, confirm your email, then choose your Neighbour and book. Already signed up? <a href="account.html?next=find-a-neighbor.html">Log in</a>.</p>
+  <p class="lead">Tell us a little about who the visits are for. Family and Neighbour waitlist sign-up is open in Toronto, the GTA and Vancouver. No visits yet while we finish legal, screening and payment setup. Join the waitlist first, and we will contact you before visits begin. Already signed up? <a href="account.html?next=find-a-neighbor.html">Log in</a>.</p>
   <div class="chosen" id="chosen"></div>
 
   <form id="family-form">
@@ -175,7 +175,7 @@
     box.innerHTML = '<strong>Your chosen Neighbour:</strong> ' + chosenNeighbour.replace(/[<>&"]/g,'') +
       (chosenActivities.length ? '<br>Activities: ' + chosenActivities.join(', ').replace(/_/g,' ') : '') +
       (chosenPrice ? '<br>Estimated final price: $' + Number(chosenPrice).toFixed(2) : '') +
-      '<br>Sign up below, confirm your email, and we will take you back to Find a Neighbour to book and confirm.';
+      '<br>Family and Neighbour waitlist sign-up is open in Toronto, the GTA and Vancouver. No visits yet while we finish legal, screening and payment setup. Join the waitlist first, and we will contact you before visits begin.';
     box.classList.add('show');
     chosenActivities.forEach(a => { const c = form.querySelector('input[name="interests"][value="' + a + '"]'); if (c) c.checked = true; });
   }
