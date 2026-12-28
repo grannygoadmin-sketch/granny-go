@@ -32,4 +32,5 @@ m.textContent='Submitting…';
 try{const r=await fetch(URL_+'/rest/v1/hangout_ideas',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(o)});
 if(!r.ok)throw new Error(await r.text());m.textContent='Thank you. Your idea is submitted for review. We will check your Neighbour email before publishing.';e.target.reset();}
 catch(err){m.textContent='Sorry, submission did not go through. Please try again or email grannygo.admin@gmail.com.';}});
-</script></body></html>
+</script><script src="auth-header.js" defer></script>
+</body></html>

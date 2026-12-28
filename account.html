@@ -254,4 +254,5 @@ msg($('neiCheckMsg'),'✓ Visit ended at '+checkTimeText(rec.at)+'. '+(gps.gps_s
 function loadEmergencyContact(){const ec=((currentUser&&currentUser.user_metadata)||{}).emergency_contact||{};const f=$('consentForm');if(!f)return;if(ec.name)f.a_em_name.value=ec.name;if(ec.relationship)f.a_em_rel.value=ec.relationship;if(ec.phone)f.a_em_phone.value=ec.phone}
 const _showDashEc=showDash;showDash=function(u){_showDashEc(u);loadEmergencyContact()};
 sb.auth.getSession().then(({data})=>{if(data.session)showDash(data.session.user)});
-</script></body></html>
+</script><script src="auth-header.js" defer></script>
+</body></html>
