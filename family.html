@@ -41,6 +41,15 @@
   .choice-grid label{flex-direction:row;align-items:center;font-weight:600;font-size:14.5px;gap:10px;padding:4px 0}
   .choice-box input[type="checkbox"]{width:20px;height:20px;padding:0;margin:0;accent-color:#D9822B;flex:0 0 auto}
   .choice-sub{font-weight:800;color:#2E4A34;margin:12px 0 4px;font-size:14px}
+  .day-matrix{display:grid;grid-template-columns:minmax(86px,1.2fr) 1fr 1fr 1fr;gap:2px 6px;align-items:center;margin-top:8px}
+  .day-matrix .dm-head{font-weight:800;color:#2E4A34;font-size:12.5px;text-align:center;line-height:1.25;padding:4px 2px}
+  .day-matrix .dm-head:first-child{text-align:left}
+  .day-matrix .dm-head span{display:block;font-weight:600;color:#6B6350;font-size:11px}
+  .day-matrix .dm-day{font-weight:700;font-size:14.5px;padding:7px 0}
+  .day-matrix label{flex-direction:row;align-items:center;justify-content:center;padding:7px 0;margin:0}
+  .day-matrix .dm-row{border-top:1px solid rgba(58,46,34,0.10)}
+  .flexible-row{flex-direction:row!important;align-items:center;gap:10px;font-weight:600;font-size:14.5px;margin-top:12px}
+  @media (max-width:420px){.day-matrix{grid-template-columns:78px 1fr 1fr 1fr}.day-matrix .dm-day{font-size:13.5px}.day-matrix .dm-head{font-size:11.5px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3E5B3F"><link rel="apple-touch-icon" href="photos/app-icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Granny Go"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script><style>body{font-family:'Quicksand',sans-serif!important}h1,h2,h3{font-family:'Baloo 2',sans-serif!important}</style></head>
 <body><nav class="gg-nav"><style>.gg-nav{background:#F5F1E6;padding:18px 20px;font-family:Quicksand,sans-serif}.gg-nav .inner{max-width:1180px;margin:auto;display:flex;gap:18px;flex-wrap:wrap;align-items:center}.gg-nav a{color:#6B6257;text-decoration:none;font-weight:600}.gg-nav .logo{font-family:'Baloo 2',cursive;color:#3E5B3F;font-size:28px;font-weight:800}.gg-nav .dot{color:#E67E22}.gg-nav details{position:relative}.gg-nav summary{cursor:pointer;color:#3E5B3F;font-weight:700;list-style:none}.gg-nav .drop{position:absolute;background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 8px 30px #0002;display:flex;flex-direction:column;gap:12px;z-index:60;min-width:210px}.gg-nav .join{background:#E67E22;color:#fff!important;padding:11px 20px;border-radius:999px;font-weight:700}</style><div class="inner"><a class="logo" href="index.html"><span class="dot">●</span> Granny Go</a><a href="how-it-works.html">How it works</a><a href="find-a-neighbor.html">Find a Neighbour</a><a href="pricing.html">Pricing</a><a href="neighbor.html">Be a Neighbour</a><a href="hangout-ideas.html">Hangout Ideas</a><details><summary>More ▾</summary><div class="drop"><a href="meet-the-neighbors.html">Meet the Neighbours</a><a href="faq.html">FAQ</a><a href="blog.html">Blog</a></div></details><a class="join" href="family.html">I need a companion</a></div></nav>
@@ -145,23 +154,42 @@
     </fieldset>
     <fieldset class="choice-box">
       <legend>Preferred days and times (optional)</legend>
-      <p class="choice-sub">Days</p>
-      <div class="choice-grid">
-        <label><input type="checkbox" name="preferred_days" value="Monday"> Monday</label>
-        <label><input type="checkbox" name="preferred_days" value="Tuesday"> Tuesday</label>
-        <label><input type="checkbox" name="preferred_days" value="Wednesday"> Wednesday</label>
-        <label><input type="checkbox" name="preferred_days" value="Thursday"> Thursday</label>
-        <label><input type="checkbox" name="preferred_days" value="Friday"> Friday</label>
-        <label><input type="checkbox" name="preferred_days" value="Saturday"> Saturday</label>
-        <label><input type="checkbox" name="preferred_days" value="Sunday"> Sunday</label>
+      <p class="hint" style="margin:4px 0 0">Tick each time that works, for example Monday morning but not Monday afternoon.</p>
+      <div class="day-matrix" role="group" aria-label="Preferred days and times">
+        <div class="dm-head">Day</div>
+        <div class="dm-head">Morning<span>9 a.m. to 12 p.m.</span></div>
+        <div class="dm-head">Afternoon<span>12 to 5 p.m.</span></div>
+        <div class="dm-head">Evening<span>5 to 9 p.m.</span></div>
+        <div class="dm-day">Monday</div>
+        <label class=""><input type="checkbox" name="preferred_slots" value="Monday morning" aria-label="Monday morning"></label>
+        <label class=""><input type="checkbox" name="preferred_slots" value="Monday afternoon" aria-label="Monday afternoon"></label>
+        <label class=""><input type="checkbox" name="preferred_slots" value="Monday evening" aria-label="Monday evening"></label>
+        <div class="dm-day dm-row">Tuesday</div>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Tuesday morning" aria-label="Tuesday morning"></label>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Tuesday afternoon" aria-label="Tuesday afternoon"></label>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Tuesday evening" aria-label="Tuesday evening"></label>
+        <div class="dm-day dm-row">Wednesday</div>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Wednesday morning" aria-label="Wednesday morning"></label>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Wednesday afternoon" aria-label="Wednesday afternoon"></label>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Wednesday evening" aria-label="Wednesday evening"></label>
+        <div class="dm-day dm-row">Thursday</div>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Thursday morning" aria-label="Thursday morning"></label>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Thursday afternoon" aria-label="Thursday afternoon"></label>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Thursday evening" aria-label="Thursday evening"></label>
+        <div class="dm-day dm-row">Friday</div>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Friday morning" aria-label="Friday morning"></label>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Friday afternoon" aria-label="Friday afternoon"></label>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Friday evening" aria-label="Friday evening"></label>
+        <div class="dm-day dm-row">Saturday</div>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Saturday morning" aria-label="Saturday morning"></label>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Saturday afternoon" aria-label="Saturday afternoon"></label>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Saturday evening" aria-label="Saturday evening"></label>
+        <div class="dm-day dm-row">Sunday</div>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Sunday morning" aria-label="Sunday morning"></label>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Sunday afternoon" aria-label="Sunday afternoon"></label>
+        <label class="dm-row"><input type="checkbox" name="preferred_slots" value="Sunday evening" aria-label="Sunday evening"></label>
       </div>
-      <p class="choice-sub">Times</p>
-      <div class="choice-grid">
-        <label><input type="checkbox" name="preferred_time_blocks" value="Morning"> Morning (9 a.m. to 12 p.m.)</label>
-        <label><input type="checkbox" name="preferred_time_blocks" value="Afternoon"> Afternoon (12 to 5 p.m.)</label>
-        <label><input type="checkbox" name="preferred_time_blocks" value="Evening"> Evening (5 to 9 p.m.)</label>
-        <label><input type="checkbox" name="preferred_time_blocks" value="Flexible"> Flexible / not sure yet</label>
-      </div>
+      <label class="flexible-row"><input type="checkbox" name="preferred_flexible" value="Flexible / not sure yet"> Flexible / not sure yet</label>
       <label style="flex-direction:column;align-items:stretch;margin-top:10px">Anything specific? (optional)
         <input name="preferred_times_detail" maxlength="200" placeholder="e.g. after 2 p.m., or weekends only">
       </label>
@@ -247,8 +275,8 @@
     const email = f.email.value.trim().toLowerCase();
     const interests = [...f.querySelectorAll('input[name="interests"]:checked')].map(c => c.value);
     const hobbies = [...f.querySelectorAll('input[name="hobbies"]:checked')].map(c => c.value);
-    const preferredDays = [...f.querySelectorAll('input[name="preferred_days"]:checked')].map(c => c.value);
-    const preferredTimeBlocks = [...f.querySelectorAll('input[name="preferred_time_blocks"]:checked')].map(c => c.value);
+    const preferredSlots = [...f.querySelectorAll('input[name="preferred_slots"]:checked')].map(c => c.value);
+    const preferredFlexible = f.querySelector('input[name="preferred_flexible"]:checked') ? 'Flexible / not sure yet' : '';
     msg.textContent = 'Creating your family account...';
     try {
       const src = window.GGSource ? GGSource.data(f.how_heard.value) : { how_heard: f.how_heard.value };
@@ -287,7 +315,7 @@
           chosenNeighbour ? 'Chosen Neighbour: ' + chosenNeighbour + (chosenActivities.length ? ' | Activities: ' + chosenActivities.join(', ') : '') + (chosenPrice ? ' | Estimated final price: $' + Number(chosenPrice).toFixed(2) : '') : '',
           f.other_help.value.trim() ? 'Other help: ' + f.other_help.value.trim() : '',
           (hobbies.length || f.hobbies_other.value.trim()) ? 'Interests and hobbies: ' + [hobbies.join(', '), f.hobbies_other.value.trim()].filter(Boolean).join(', ') : '',
-          (preferredDays.length || preferredTimeBlocks.length || f.preferred_times_detail.value.trim()) ? 'Preferred days/times: ' + [preferredDays.length ? 'Days: ' + preferredDays.join(', ') : '', preferredTimeBlocks.length ? 'Times: ' + preferredTimeBlocks.join(', ') : '', f.preferred_times_detail.value.trim() ? 'Detail: ' + f.preferred_times_detail.value.trim() : ''].filter(Boolean).join(' | ') : '',
+          (preferredSlots.length || preferredFlexible || f.preferred_times_detail.value.trim()) ? 'Preferred days/times: ' + [preferredSlots.join(', '), preferredFlexible, f.preferred_times_detail.value.trim() ? 'Detail: ' + f.preferred_times_detail.value.trim() : ''].filter(Boolean).join(' | ') : '',
           'How often: ' + f.frequency.value,
           window.GGSource ? GGSource.line(f.how_heard.value) : ('How heard: ' + f.how_heard.value)].filter(Boolean).join('\n'),
         consent: f.consent.checked
