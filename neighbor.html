@@ -23,6 +23,11 @@
   fieldset label{flex-direction:row;align-items:center;font-weight:600;font-size:14.5px;gap:10px;}
   button{margin-top:6px;padding:16px;border:none;border-radius:999px;background:#3E5B3F;color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 18px rgba(62,91,63,.3);}
   #form-msg{font-weight:700;color:#3E5B3F;min-height:1.4em;}
+  .field-error{display:block;color:#9B2C1F;font-weight:700;font-size:13.5px;line-height:1.45;margin-top:4px;}
+  .invalid{border-color:#C0392B!important;box-shadow:0 0 0 3px rgba(192,57,43,.16);}
+  fieldset.invalid{border:2px solid #C0392B;border-radius:16px;padding:12px;}
+  #error-summary{display:none;background:#FFF3E8;border:2px solid #C0392B;color:#6E1F16;border-radius:16px;padding:14px 16px;line-height:1.55;}
+  #error-summary strong{display:block;margin-bottom:6px;} #error-summary ul{margin:0;padding-left:20px;} #error-summary a{color:#9B2C1F;text-decoration:underline;}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3E5B3F"><link rel="apple-touch-icon" href="photos/app-icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Granny Go"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script><style>body{font-family:'Quicksand',sans-serif!important}h1,h2,h3{font-family:'Baloo 2',sans-serif!important}</style></head>
 <body><nav class="gg-nav"><style>.gg-nav{background:#F5F1E6;padding:18px 20px;font-family:Quicksand,sans-serif}.gg-nav .inner{max-width:1180px;margin:auto;display:flex;gap:18px;flex-wrap:wrap;align-items:center}.gg-nav a{color:#6B6257;text-decoration:none;font-weight:600}.gg-nav .logo{font-family:'Baloo 2',cursive;color:#3E5B3F;font-size:28px;font-weight:800}.gg-nav .dot{color:#E67E22}.gg-nav details{position:relative}.gg-nav summary{cursor:pointer;color:#3E5B3F;font-weight:700;list-style:none}.gg-nav .drop{position:absolute;background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 8px 30px #0002;display:flex;flex-direction:column;gap:12px;z-index:60;min-width:210px}.gg-nav .join{background:#E67E22;color:#fff!important;padding:11px 20px;border-radius:999px;font-weight:700}</style><div class="inner"><a class="logo" href="index.html"><span class="dot">●</span> Granny Go</a><a href="how-it-works.html">How it works</a><a href="find-a-neighbor.html">Find a Neighbour</a><a href="pricing.html">Pricing</a><a href="neighbor.html">Be a Neighbour</a><a href="hangout-ideas.html">Hangout Ideas</a><details><summary>More ▾</summary><div class="drop"><a href="meet-the-neighbors.html">Meet the Neighbours</a><a href="faq.html">FAQ</a><a href="blog.html">Blog</a></div></details><a class="join" href="family.html">I need a companion</a></div></nav>
@@ -33,7 +38,7 @@
   <p class="lead">Tell us about yourself and how you'd like to help. Set your own price for each service you offer, and we'll help you get started.</p>
   <div class="note">No cost to join. We review every profile. Home visits without family present require a verified vulnerable sector check (VSC). Without a VSC, Neighbours are limited to public, video, or family-present visits. Please do not upload documents at sign up or include medical details.</div>
 
-  <form id="neighbor-form">
+  <form id="neighbor-form" novalidate>
     <label>First name
       <input name="first_name" required>
     </label>
@@ -124,10 +129,10 @@
     <fieldset><legend>Do you already have a vulnerable sector check?</legend><p class="note">Choose one. Do not upload it here. After sign up, you can submit proof privately in your Neighbour dashboard for a profile badge. Home visits without family present require a verified VSC. Without a VSC, visits are public, video, or family-present only.</p><label><input type="radio" name="has_vsc" value="yes" required> Yes</label><label><input type="radio" name="has_vsc" value="no" required> No</label><label><input type="radio" name="has_vsc" value="not_sure" required> Not sure</label></fieldset>
     <fieldset>
       <legend>Safety check — tick each statement you agree with</legend>
-      <label><input type="checkbox" required> Granny Go is non-medical: no medication help, personal care, lifting, or medical advice.</label>
-      <label><input type="checkbox" required> In an emergency, I call 911.</label>
-      <label><input type="checkbox" required> I will not handle a family's money or sign/decide anything for them.</label>
-      <label><input type="checkbox" required> What I see in a family's home stays private.</label>
+      <label><input type="checkbox" name="safety_non_medical" required> Granny Go is non-medical: no medication help, personal care, lifting, or medical advice.</label>
+      <label><input type="checkbox" name="safety_emergency" required> In an emergency, I call 911.</label>
+      <label><input type="checkbox" name="safety_money" required> I will not handle a family's money or sign/decide anything for them.</label>
+      <label><input type="checkbox" name="safety_privacy" required> What I see in a family's home stays private.</label>
     </fieldset>
     <label class="check"><input type="checkbox" name="screening_agree" required><span>Before my first visit, I agree to ID and background checks. I understand home visits without family present require a verified vulnerable sector check submitted privately in my dashboard. Without a VSC, I am limited to public, video, or family-present visits.</span></label>
     <label>How did you hear about Granny Go?
@@ -143,8 +148,9 @@
       <span>I agree to receive emails from Granny Go about the launch. I can unsubscribe at any time.</span>
     </label>
 
+    <div id="error-summary" role="alert" tabindex="-1"></div>
     <button type="submit">Send my application</button>
-    <p id="form-msg"></p>
+    <p id="form-msg" role="status" aria-live="polite"></p>
   <p style="background:#F5F1E6;border-radius:14px;padding:14px 16px;font-weight:600">After you apply, you will be on our waitlist. Families browse Neighbour profiles and select who feels right for their loved one. We will contact you when visits are ready to launch.</p></form>
 </div>
 
@@ -155,16 +161,66 @@
   const form = document.getElementById('neighbor-form');
   const msg = document.getElementById('form-msg');
   if (window.GGSource) GGSource.prefill(form.how_heard);
+  const serviceLabels={conversation:'Conversation and company',games:'Games, cards or hobbies',tech_help:'Tech help (phone, video calls)',language:'Language conversation',walk:'A walk or outing',pet_walking:'Walk the dog together / pet walking during a visit',cafe:'Café or coffee',groceries_together:'Shopping together for groceries',appointment_company:'Company at a hospital or medical appointment',pickups:'Pickups and drop-offs',everyday_errands:'Everyday errands, on foot or by transit'};
+  const summary=document.getElementById('error-summary');
+  function fieldEl(name){return form.elements[name]||form.querySelector('[name="'+name+'"]');}
+  function anchorFor(el){return el.closest('fieldset')||el.closest('label')||el;}
+  function clearErrors(){summary.style.display='none';summary.innerHTML='';form.querySelectorAll('.field-error').forEach(e=>e.remove());form.querySelectorAll('.invalid').forEach(e=>{e.classList.remove('invalid');e.removeAttribute('aria-invalid');});}
+  function addError(errors,el,message){errors.push({el,message});const a=anchorFor(el);a.classList.add('invalid');el.setAttribute('aria-invalid','true');const span=document.createElement('span');span.className='field-error';span.textContent=message;a.appendChild(span);}
+  function showErrors(errors,focusFirst=true){
+    if(!errors.length){summary.style.display='none';summary.innerHTML='';return false;}
+    summary.innerHTML='<strong>Please finish these fields:</strong><ul>'+errors.map((e,i)=>'<li><a href="#" data-error-index="'+i+'">'+e.message+'</a></li>').join('')+'</ul>';
+    summary.style.display='block';
+    summary.querySelectorAll('a[data-error-index]').forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();const el=errors[Number(a.dataset.errorIndex)].el;el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.focus({preventScroll:true}),350);}));
+    msg.textContent='Please finish '+errors.length+' field'+(errors.length===1?'':'s')+' listed above. Your answers are still here.';
+    if(focusFirst){const first=errors[0].el;first.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>first.focus({preventScroll:true}),350);}
+    return true;
+  }
+  function validate(){
+    clearErrors();const errors=[];const f=form;
+    const reqText=(name,label)=>{const el=fieldEl(name);if(!el.value.trim())addError(errors,el,label+' is required.');};
+    reqText('first_name','First name');reqText('last_name','Last name');
+    const email=fieldEl('email');if(!email.value.trim())addError(errors,email,'Email is required.');else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()))addError(errors,email,'Email must be a valid email address, for example name@example.com.');
+    const phone=fieldEl('phone');if(phone.value.trim()&&phone.value.replace(/\D/g,'').length<7)addError(errors,phone,'Phone must include at least 7 digits, or leave Phone blank.');
+    const postal=fieldEl('postal_area');if(postal.value.trim()&&!/^[A-Za-z]\d[A-Za-z]$/.test(postal.value.trim()))addError(errors,postal,'First 3 characters of your postal code must look like M4S, or leave it blank.');
+    if(!f.is_18_or_older.checked)addError(errors,f.is_18_or_older,'Please tick: I am 18 years of age or older.');
+    const skills=[...f.querySelectorAll('input[name="skills"]:checked')].map(c=>c.value);
+    if(!skills.length){const first=f.querySelector('input[name="skills"]');addError(errors,first,'What can you offer? Please tick at least one service.');}
+    for(const sk of skills){const el=fieldEl('price_'+sk);const v=Number(el.value);if(!el.value.trim())addError(errors,el,'Your price for '+serviceLabels[sk]+' is required.');else if(!Number.isFinite(v)||v<18)addError(errors,el,'Your price for '+serviceLabels[sk]+' must be at least $18/hr.');}
+    reqText('about','About you and your interests');
+    const video=fieldEl('video_url');if(video.value.trim()){try{const u=new URL(video.value.trim());if(!/^https?:$/.test(u.protocol))throw 0;}catch(_){addError(errors,video,'Video intro link must be a full web link starting with https://, or leave it blank.');}}
+    const reqSelect=(name,label)=>{const el=fieldEl(name);if(!el.value)addError(errors,el,label+' is required. Please choose one.');};
+    reqSelect('travel_method','How do you travel?');reqSelect('experience_level','Experience with older adults');reqSelect('work_eligible','Legally eligible to work in Canada?');
+    if(!f.querySelector('input[name="has_vsc"]:checked'))addError(errors,f.querySelector('input[name="has_vsc"]'),'Do you already have a vulnerable sector check? Please choose Yes, No, or Not sure.');
+    const safety=[['safety_non_medical','Granny Go is non-medical'],['safety_emergency','In an emergency, I call 911'],['safety_money','I will not handle a family’s money or sign/decide anything for them'],['safety_privacy','What I see in a family’s home stays private']];
+    for(const [name,label] of safety){if(!f[name].checked)addError(errors,f[name],'Safety check: please tick “'+label+'.”');}
+    if(!f.screening_agree.checked)addError(errors,f.screening_agree,'Please tick the ID and background checks agreement.');
+    if(!f.consent.checked)addError(errors,f.consent,'Please tick: I agree to receive emails from Granny Go about the launch.');
+    return {errors,skills};
+  }
   form.querySelectorAll('input[name="skills"]').forEach(c=>c.addEventListener('change',()=>{const p=form.querySelector('.svc-price[data-for="'+c.value+'"]'); if(p){p.hidden=!c.checked; p.querySelector('input').required=c.checked;}}));
+  form.addEventListener('input',()=>{if(summary.style.display==='block')showErrors(validate().errors,false);});
+  form.addEventListener('change',()=>{if(summary.style.display==='block')showErrors(validate().errors,false);});
+  function serverMessage(error){
+    const raw=String((error&&(error.message||error.details||error.hint))||'');
+    if(error&&error.code==='23505'||/duplicate|unique/i.test(raw))return 'Email: this email has already applied. We already have your application, so no need to apply again. If you need to update it, email hello@grannygo.ca.';
+    if(/hourly_rate/i.test(raw))return 'Your price: each selected service price must be at least $18/hr. Please check the price fields.';
+    if(/has_vsc/i.test(raw))return 'Do you already have a vulnerable sector check? Please choose Yes, No, or Not sure.';
+    if(/email/i.test(raw)&&/check|invalid|format/i.test(raw))return 'Email must be a valid email address, for example name@example.com.';
+    const col=raw.match(/null value in column "([^"]+)"/i);if(col)return 'Missing required field: '+col[1].replace(/_/g,' ')+'. Please finish that field and try again.';
+    if(/row-level security|permission denied|not authorized/i.test(raw))return 'Your application could not be saved because the form does not have permission to save it right now. Your answers are still here. Please try again later or email hello@grannygo.ca.';
+    if(/fetch|network|failed to fetch/i.test(raw))return 'Your application could not be sent because the connection failed. Your answers are still here. Please check your internet and try again.';
+    const safe=raw.replace(/[\r\n]+/g,' ').slice(0,220);
+    return 'Your application could not be saved. Reason: '+(safe||'unknown server error')+'. Your answers are still here. Please fix that field if named, or email hello@grannygo.ca.';
+  }
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const {errors,skills}=validate();
+    if(showErrors(errors))return;
     msg.textContent = 'Sending...';
     const f = form;
-    const skills = [...f.querySelectorAll('input[name="skills"]:checked')].map(c => c.value);
     const servicePrices = {};
-    for (const sk of skills) { const v = Number(f['price_'+sk].value); if (!v || v < 18) { msg.textContent = 'Please set a price of at least $18/hr for each service you ticked.'; return; } servicePrices[sk] = v; }
-    if (!skills.length) { msg.textContent = 'Please tick at least one service you can offer, and set its price.'; return; }
-
+    for (const sk of skills) servicePrices[sk] = Number(f['price_'+sk].value);
     const application = {
       first_name: f.first_name.value.trim(),
       last_name: f.last_name.value.trim(),
@@ -183,18 +239,16 @@
       consent: f.consent.checked,
       has_vsc: (f.querySelector('input[name="has_vsc"]:checked')||{}).value || 'not_sure'
     };
-    let { error } = await sb.from('neighbor_applications').insert(application);
-    if (error && /has_vsc|schema cache|column/i.test(error.message || '')) { delete application.has_vsc; ({ error } = await sb.from('neighbor_applications').insert(application)); }
-
-    if (error) {
-      msg.textContent = (error.code === '23505' || /duplicate|unique/i.test(error.message || ''))
-        ? 'This email has already applied. We already have your application — no need to apply again. If you need to update it, email hello@grannygo.ca.'
-        : 'Something went wrong. Please try again.';
-      console.error(error);
-      return;
-    }
+    let error;
+    try{
+      ({ error } = await sb.from('neighbor_applications').insert(application));
+      if (error && /has_vsc|schema cache|column/i.test(error.message || '')) { delete application.has_vsc; ({ error } = await sb.from('neighbor_applications').insert(application)); }
+    }catch(err){error=err;}
+    if (error) { msg.textContent = serverMessage(error); console.error(error); summary.innerHTML='<strong>Please check:</strong><ul><li>'+msg.textContent+'</li></ul>'; summary.style.display='block'; summary.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    clearErrors();
     msg.textContent = "Thanks! We'll be in touch with next steps.";
     f.reset();
+    form.querySelectorAll('.svc-price').forEach(p=>p.hidden=true);
   });
 </script>
 <p style="text-align:center;margin:28px 20px"><a href="submit-idea.html" style="display:inline-block;background:#D9822B;color:#fff;padding:12px 20px;border-radius:999px;font-weight:800;text-decoration:none">Submit a Hangout Idea</a></p>
