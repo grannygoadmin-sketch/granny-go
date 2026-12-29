@@ -13,6 +13,8 @@ main{max-width:1080px;margin:auto;padding:26px 18px 60px}.hero{background:#2E4A3
 .primary{background:#D9822B;color:#fff}.green{background:#2E4A34;color:#F3F1E4}.light{background:#FFD278;color:#2E4A34}.ghost{background:#F3F1E4;color:#2E4A34;border:2px solid #2E4A34}
 .toggle{display:flex;background:#F3F1E4;border-radius:999px;padding:5px;gap:5px}.toggle button{flex:1;background:transparent;color:#2E4A34}.toggle button.on{background:#2E4A34;color:#F3F1E4}
 label{display:block;margin:14px 0 6px;font-weight:700}input,select,textarea{width:100%;padding:13px;border:2px solid #FFD278;border-radius:14px;font-family:inherit;font-size:16px;background:#fff;color:#2E4A34}
+label:has(>input[type="radio"]),label:has(>input[type="checkbox"]){display:flex;align-items:flex-start;gap:10px;text-align:left;line-height:1.45;cursor:pointer}
+input[type="radio"],input[type="checkbox"]{width:20px;height:20px;min-width:20px;padding:0;margin:2px 0 0;border:0;border-radius:0;accent-color:#D9822B;flex:0 0 auto}
 .hidden{display:none!important}.tag{display:inline-block;background:#FFD278;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
 .muted{opacity:.8}.ok{background:#2E4A34;color:#F3F1E4;border-radius:16px;padding:14px;margin-top:14px}.err{background:#D9822B;color:#fff;border-radius:16px;padding:14px;margin-top:14px}
 .tip{display:flex;gap:8px;flex-wrap:wrap}.tip button{background:#F3F1E4;border:2px solid #D9822B;color:#2E4A34}.tip button.on{background:#D9822B;color:#fff}
