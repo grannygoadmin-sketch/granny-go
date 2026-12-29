@@ -28,6 +28,16 @@
   fieldset.invalid{border:2px solid #C0392B;border-radius:16px;padding:12px;}
   #error-summary{display:none;background:#FFF3E8;border:2px solid #C0392B;color:#6E1F16;border-radius:16px;padding:14px 16px;line-height:1.55;}
   #error-summary strong{display:block;margin-bottom:6px;} #error-summary ul{margin:0;padding-left:20px;} #error-summary a{color:#9B2C1F;text-decoration:underline;}
+
+  .language-rows{display:flex;flex-direction:column;gap:12px;}
+  .language-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:10px;background:rgba(255,255,255,.55);border:1px solid rgba(58,46,34,.12);border-radius:16px;padding:12px;}
+  .language-row label{min-width:0;}
+  .language-row select,.language-row input{width:100%;box-sizing:border-box;}
+  .language-other{grid-column:1/-1;}
+  .language-remove{grid-column:1/-1;justify-self:start;margin:0;padding:9px 14px;background:#fff;color:#9B2C1F;border:2px solid #D9822B;box-shadow:none;font-size:14px;}
+  .language-add{margin:2px 0 0;padding:12px 18px;background:#2E4A34;color:#F3F1E4;box-shadow:none;font-size:15px;}
+  .language-row label.invalid select,.language-row label.invalid input{border-color:#C0392B;box-shadow:0 0 0 3px rgba(192,57,43,.16);}
+  @media (max-width:520px){.language-row{grid-template-columns:1fr;}.language-other,.language-remove{grid-column:auto;}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3E5B3F"><link rel="apple-touch-icon" href="photos/app-icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Granny Go"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script><style>body{font-family:'Quicksand',sans-serif!important}h1,h2,h3{font-family:'Baloo 2',sans-serif!important}</style></head>
 <body><nav class="gg-nav"><style>.gg-nav{background:#F5F1E6;padding:18px 20px;font-family:Quicksand,sans-serif}.gg-nav .inner{max-width:1180px;margin:auto;display:flex;gap:18px;flex-wrap:wrap;align-items:center}.gg-nav a{color:#6B6257;text-decoration:none;font-weight:600}.gg-nav .logo{font-family:'Baloo 2',cursive;color:#3E5B3F;font-size:28px;font-weight:800}.gg-nav .dot{color:#E67E22}.gg-nav details{position:relative}.gg-nav summary{cursor:pointer;color:#3E5B3F;font-weight:700;list-style:none}.gg-nav .drop{position:absolute;background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 8px 30px #0002;display:flex;flex-direction:column;gap:12px;z-index:60;min-width:210px}.gg-nav .join{background:#E67E22;color:#fff!important;padding:11px 20px;border-radius:999px;font-weight:700}</style><div class="inner"><a class="logo" href="index.html"><span class="dot">●</span> Granny Go</a><a href="how-it-works.html">How it works</a><a href="find-a-neighbor.html">Find a Neighbour</a><a href="pricing.html">Pricing</a><a href="neighbor.html">Be a Neighbour</a><a href="hangout-ideas.html">Hangout Ideas</a><details><summary>More ▾</summary><div class="drop"><a href="meet-the-neighbors.html">Meet the Neighbours</a><a href="faq.html">FAQ</a><a href="blog.html">Blog</a></div></details><a class="join" href="family.html">I need a companion</a></div></nav>
@@ -121,7 +131,7 @@
     <label>Hours per week you can offer<input name="hours_week" placeholder="e.g. 6-10"></label>
     <label>Experience with older adults<select name="experience_level" required><option value="">Choose…</option><option>None yet</option><option>Family / friends</option><option>Volunteering</option><option>Paid work</option></select></label>
     <label>Years of experience<input name="experience_years" placeholder="e.g. 2"></label>
-    <label>Languages and level<input name="language_levels" placeholder="e.g. English fluent, Cantonese conversational"></label>
+    <fieldset id="language-fieldset"><legend>Languages and level</legend><div id="language-rows" class="language-rows"></div><button type="button" id="add-language" class="language-add">+ Add another language</button></fieldset>
     <label>Certifications (optional)<input name="certifications" placeholder="e.g. First aid, PSW"></label>
     <fieldset><legend>Comfortable with</legend><label><input type="checkbox" name="comfort" value="pets"> Pets in the home</label><label><input type="checkbox" name="comfort" value="smoking"> Smoking homes</label><label><input type="checkbox" name="comfort" value="mobility"> Mobility aids nearby</label></fieldset>
     <label>Legally eligible to work in Canada?<select name="work_eligible" required><option value="">Choose…</option><option>Yes</option><option>No</option></select></label>
@@ -163,6 +173,34 @@
   if (window.GGSource) GGSource.prefill(form.how_heard);
   const serviceLabels={conversation:'Conversation and company',games:'Games, cards or hobbies',tech_help:'Tech help (phone, video calls)',language:'Language conversation',walk:'A walk or outing',pet_walking:'Walk the dog together / pet walking during a visit',cafe:'Café or coffee',groceries_together:'Shopping together for groceries',appointment_company:'Company at a hospital or medical appointment',pickups:'Pickups and drop-offs',everyday_errands:'Everyday errands, on foot or by transit'};
   const summary=document.getElementById('error-summary');
+
+  const languageOptions=['English','French','Cantonese','Mandarin','Taiwanese Hokkien','Korean','Japanese','Hindi','Punjabi','Urdu','Gujarati','Tamil','Tagalog','Vietnamese','Arabic','Farsi','Spanish','Portuguese','Italian','Greek','Russian','Ukrainian','Polish','American Sign Language (ASL)','Other'];
+  const levelOptions=['Native','Fluent','Conversational','Basic'];
+  const languageRows=document.getElementById('language-rows');
+  function refreshLanguageRows(){
+    const rows=[...languageRows.querySelectorAll('.language-row')];
+    const chosen=rows.map(r=>r.querySelector('.language-select').value).filter(v=>v&&v!=='Other');
+    rows.forEach((row,i)=>{
+      const select=row.querySelector('.language-select');
+      [...select.options].forEach(o=>{o.disabled=!!o.value&&o.value!=='Other'&&o.value!==select.value&&chosen.includes(o.value);});
+      const remove=row.querySelector('.language-remove');
+      remove.hidden=rows.length===1;
+      remove.textContent='Remove language '+(i+1);
+      row.querySelector('.language-other').hidden=select.value!=='Other';
+    });
+    document.getElementById('add-language').hidden=rows.length>=8;
+  }
+  function addLanguageRow(){
+    if(languageRows.querySelectorAll('.language-row').length>=8)return;
+    const row=document.createElement('div');row.className='language-row';
+    row.innerHTML='<label>Language<select class="language-select"><option value="">Choose language…</option>'+languageOptions.map(l=>'<option value="'+l+'">'+l+'</option>').join('')+'</select></label><label>Level<select class="language-level"><option value="">Choose level…</option>'+levelOptions.map(l=>'<option value="'+l+'">'+l+'</option>').join('')+'</select></label><label class="language-other" hidden>Other language<input class="language-other-input" placeholder="Type the language"></label><button type="button" class="language-remove">Remove</button>';
+    row.querySelector('.language-select').addEventListener('change',refreshLanguageRows);
+    row.querySelector('.language-remove').addEventListener('click',()=>{row.remove();refreshLanguageRows();if(summary.style.display==='block')showErrors(validate().errors,false);});
+    languageRows.appendChild(row);refreshLanguageRows();return row;
+  }
+  function resetLanguageRows(){languageRows.innerHTML='';addLanguageRow();}
+  document.getElementById('add-language').addEventListener('click',()=>{const row=addLanguageRow();if(row)row.querySelector('.language-select').focus();});
+  resetLanguageRows();
   function fieldEl(name){return form.elements[name]||form.querySelector('[name="'+name+'"]');}
   function anchorFor(el){return el.closest('fieldset')||el.closest('label')||el;}
   function clearErrors(){summary.style.display='none';summary.innerHTML='';form.querySelectorAll('.field-error').forEach(e=>e.remove());form.querySelectorAll('.invalid').forEach(e=>{e.classList.remove('invalid');e.removeAttribute('aria-invalid');});}
@@ -189,6 +227,23 @@
     for(const sk of skills){const el=fieldEl('price_'+sk);const v=Number(el.value);if(!el.value.trim())addError(errors,el,'Your price for '+serviceLabels[sk]+' is required.');else if(!Number.isFinite(v)||v<18)addError(errors,el,'Your price for '+serviceLabels[sk]+' must be at least $18/hr.');}
     reqText('about','About you and your interests');
     const video=fieldEl('video_url');if(video.value.trim()){try{const u=new URL(video.value.trim());if(!/^https?:$/.test(u.protocol))throw 0;}catch(_){addError(errors,video,'Video intro link must be a full web link starting with https://, or leave it blank.');}}
+
+    const languages=[];const seenLanguages=new Map();
+    const langRows=[...languageRows.querySelectorAll('.language-row')];
+    langRows.forEach((row,i)=>{
+      const langEl=row.querySelector('.language-select');const levelEl=row.querySelector('.language-level');const otherEl=row.querySelector('.language-other-input');
+      const chosen=langEl.value;const other=otherEl.value.trim();const effective=chosen==='Other'?other:chosen;
+      if(!chosen&&!levelEl.value&&langRows.length>1){addError(errors,langEl,'Language '+(i+1)+': please choose a language, or remove this row.');return;}
+      if(!chosen){addError(errors,langEl,langRows.length===1?'Languages and level: please choose at least one language.':'Language '+(i+1)+': please choose a language.');return;}
+      if(chosen==='Other'&&!other)addError(errors,otherEl,'Other language: please type the language.');
+      if(!levelEl.value)addError(errors,levelEl,'Level for '+(effective||('language '+(i+1)))+': please choose Native, Fluent, Conversational, or Basic.');
+      if(effective){
+        const key=effective.toLocaleLowerCase();
+        if(seenLanguages.has(key))addError(errors,chosen==='Other'?otherEl:langEl,'Duplicate language: '+effective+' is already listed. Please remove the duplicate or choose another language.');
+        else seenLanguages.set(key,i);
+      }
+      if(effective&&levelEl.value)languages.push({language:effective,level:levelEl.value});
+    });
     const reqSelect=(name,label)=>{const el=fieldEl(name);if(!el.value)addError(errors,el,label+' is required. Please choose one.');};
     reqSelect('travel_method','How do you travel?');reqSelect('experience_level','Experience with older adults');reqSelect('work_eligible','Legally eligible to work in Canada?');
     if(!f.querySelector('input[name="has_vsc"]:checked'))addError(errors,f.querySelector('input[name="has_vsc"]'),'Do you already have a vulnerable sector check? Please choose Yes, No, or Not sure.');
@@ -196,7 +251,7 @@
     for(const [name,label] of safety){if(!f[name].checked)addError(errors,f[name],'Safety check: please tick “'+label+'.”');}
     if(!f.screening_agree.checked)addError(errors,f.screening_agree,'Please tick the ID and background checks agreement.');
     if(!f.consent.checked)addError(errors,f.consent,'Please tick: I agree to receive emails from Granny Go about the launch.');
-    return {errors,skills};
+    return {errors,skills,languages};
   }
   form.querySelectorAll('input[name="skills"]').forEach(c=>c.addEventListener('change',()=>{const p=form.querySelector('.svc-price[data-for="'+c.value+'"]'); if(p){p.hidden=!c.checked; p.querySelector('input').required=c.checked;}}));
   form.addEventListener('input',()=>{if(summary.style.display==='block')showErrors(validate().errors,false);});
@@ -215,7 +270,8 @@
   }
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const {errors,skills}=validate();
+    const {errors,skills,languages}=validate();
+    const languageText=languages.map(x=>x.language+' ('+x.level+')').join(', ');
     if(showErrors(errors))return;
     msg.textContent = 'Sending...';
     const f = form;
@@ -230,12 +286,12 @@
       postal_area: f.postal_area.value.trim().toUpperCase().slice(0, 3),
       is_18_or_older: f.is_18_or_older.checked,
       current_work: f.current_work.value.trim(),
-      languages: f.language_levels.value.trim(),
+      languages: languageText,
       skills: skills,
       availability: f.availability.value.trim(),
       hourly_rate: Math.min(...Object.values(servicePrices)),
       how_heard: f.how_heard.value.trim() || (window.GGSource ? GGSource.channel() : ''),
-      notes: ['Service prices ($/hr): '+Object.entries(servicePrices).map(([k,v])=>k+' $'+v).join('; '),f.notes.value.trim(),'About: '+f.about.value.trim(),'Experience: '+f.experience.value.trim(),'Visit like: '+f.visit_like.value.trim(),f.wont_do.value.trim()?'Rather not do: '+f.wont_do.value.trim():'',f.video_url.value.trim()?'Video: '+f.video_url.value.trim()+' (public consent: '+(f.video_consent.checked?'yes':'no')+')':'','Travel areas: '+f.travel_areas.value.trim(),'Travel: '+f.travel_method.value,'Earliest start: '+f.earliest_start.value,'Hours/week: '+f.hours_week.value.trim(),'Experience level: '+f.experience_level.value+' ('+f.experience_years.value.trim()+' years)','Language levels: '+f.language_levels.value.trim(),f.certifications.value.trim()?'Certifications: '+f.certifications.value.trim():'','Comfortable: '+[...f.querySelectorAll('input[name=comfort]:checked')].map(c=>c.value).join(', '),'Work eligible Canada: '+f.work_eligible.value,f.reference.value.trim()?'Reference: '+f.reference.value.trim():'','VSC at sign up: '+((f.querySelector('input[name="has_vsc"]:checked')||{}).value||'not_sure'),'Safety quiz: passed','Screening agreement: yes', window.GGSource ? GGSource.line(f.how_heard.value.trim()) : ''].filter(Boolean).join('\n'),
+      notes: ['Service prices ($/hr): '+Object.entries(servicePrices).map(([k,v])=>k+' $'+v).join('; '),f.notes.value.trim(),'About: '+f.about.value.trim(),'Experience: '+f.experience.value.trim(),'Visit like: '+f.visit_like.value.trim(),f.wont_do.value.trim()?'Rather not do: '+f.wont_do.value.trim():'',f.video_url.value.trim()?'Video: '+f.video_url.value.trim()+' (public consent: '+(f.video_consent.checked?'yes':'no')+')':'','Travel areas: '+f.travel_areas.value.trim(),'Travel: '+f.travel_method.value,'Earliest start: '+f.earliest_start.value,'Hours/week: '+f.hours_week.value.trim(),'Experience level: '+f.experience_level.value+' ('+f.experience_years.value.trim()+' years)','Language levels: '+languageText,'Language levels JSON: '+JSON.stringify(languages),f.certifications.value.trim()?'Certifications: '+f.certifications.value.trim():'','Comfortable: '+[...f.querySelectorAll('input[name=comfort]:checked')].map(c=>c.value).join(', '),'Work eligible Canada: '+f.work_eligible.value,f.reference.value.trim()?'Reference: '+f.reference.value.trim():'','VSC at sign up: '+((f.querySelector('input[name="has_vsc"]:checked')||{}).value||'not_sure'),'Safety quiz: passed','Screening agreement: yes', window.GGSource ? GGSource.line(f.how_heard.value.trim()) : ''].filter(Boolean).join('\n'),
       consent: f.consent.checked,
       has_vsc: (f.querySelector('input[name="has_vsc"]:checked')||{}).value || 'not_sure'
     };
@@ -248,7 +304,7 @@
     clearErrors();
     msg.textContent = "Thanks! We'll be in touch with next steps.";
     f.reset();
-    form.querySelectorAll('.svc-price').forEach(p=>p.hidden=true);
+    form.querySelectorAll('.svc-price').forEach(p=>p.hidden=true);resetLanguageRows();
   });
 </script>
 <p style="text-align:center;margin:28px 20px"><a href="submit-idea.html" style="display:inline-block;background:#D9822B;color:#fff;padding:12px 20px;border-radius:999px;font-weight:800;text-decoration:none">Submit a Hangout Idea</a></p>
