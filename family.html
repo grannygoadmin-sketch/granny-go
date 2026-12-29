@@ -56,7 +56,7 @@
 <div class="wrap">
   
   <h1>I need a companion</h1>
-  <p class="lead">Tell us a little about who the visits are for. Family and Neighbour waitlist sign-up is open in Toronto, the GTA and Vancouver. No visits yet while we finish legal, screening and payment setup. Join the waitlist first, and we will contact you before visits begin. Already signed up? <a href="account.html?next=find-a-neighbor.html">Log in</a>.</p>
+  <p class="lead">Tell us a little about who the visits are for. Family and Neighbour waitlist sign-up is open in Toronto, the GTA and Vancouver. No visits yet while we finish legal, screening and payment setup. Join the waitlist first, and we will contact you before visits begin. Already signed up? <a id="lead-login" href="account.html">Log in</a>.</p>
   <div class="chosen" id="chosen"></div>
 
   <form id="family-form">
@@ -248,6 +248,21 @@
   const chosenNeighbour = q.get('neighbour') || '';
   const chosenActivities = (q.get('activities') || '').split(',').filter(Boolean);
   const chosenPrice = q.get('price') || '';
+  const bookingIntent = !!(chosenNeighbour || chosenActivities.length || q.get('next') === 'find-a-neighbor.html' || q.get('next') === 'find-a-neighbor');
+  const intentParams = new URLSearchParams();
+  if (chosenNeighbour) intentParams.set('neighbour', chosenNeighbour);
+  if (chosenActivities.length) intentParams.set('activities', chosenActivities.join(','));
+  if (chosenPrice) intentParams.set('price', chosenPrice);
+  const findReturn = 'find-a-neighbor.html' + (intentParams.toString() ? '?' + intentParams.toString() : '');
+  const loginReturn = 'account.html?next=find-a-neighbor.html' + (intentParams.toString() ? '&' + intentParams.toString() : '');
+  if (bookingIntent) {
+    const leadLogin = document.getElementById('lead-login');
+    if (leadLogin) leadLogin.href = loginReturn;
+    try {
+      localStorage.setItem('gg_after_login', 'find-a-neighbor.html');
+      localStorage.setItem('gg_booking_intent', JSON.stringify({neighbour: chosenNeighbour, activities: chosenActivities, price: chosenPrice}));
+    } catch (err) {}
+  }
   if (chosenNeighbour || chosenActivities.length) {
     const box = document.getElementById('chosen');
     box.innerHTML = '<strong>Your chosen Neighbour:</strong> ' + chosenNeighbour.replace(/[<>&"]/g,'') +
@@ -288,13 +303,14 @@
             how_heard: src.how_heard || '', source_channel: src.channel || '',
             utm_source: src.utm_source || '', utm_medium: src.utm_medium || '', utm_campaign: src.utm_campaign || '',
             utm_content: src.utm_content || '', utm_term: src.utm_term || '', referrer: src.referrer || '',
-            landing_page: src.landing_page || '', first_seen_at: src.first_seen_at || '' },
-          emailRedirectTo: 'https://grannygo.ca/account.html'
+            landing_page: src.landing_page || '', first_seen_at: src.first_seen_at || '',
+            chosen_neighbour: chosenNeighbour, chosen_activities: chosenActivities.join(','), chosen_price: chosenPrice },
+          emailRedirectTo: bookingIntent ? 'https://grannygo.ca/account.html?next=find-a-neighbor.html' : 'https://grannygo.ca/account.html'
         }
       });
       if (error) throw error;
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-        msg.innerHTML = 'This email already has a Granny Go account. Please <a href="account.html?next=find-a-neighbor.html">log in</a> instead. One account per email, for families and Neighbours.';
+        msg.innerHTML = 'This email already has a Granny Go account. Please <a href="' + (bookingIntent ? loginReturn : 'account.html') + '">log in</a> instead. One account per email, for families and Neighbours.';
         return;
       }
       // Save the family details (duplicate request rows are fine to skip)
@@ -321,11 +337,22 @@
         consent: f.consent.checked
       });
       if (reqError && reqError.code !== '23505') console.error(reqError);
-      try { localStorage.setItem('gg_after_login', 'find-a-neighbor.html'); } catch (err) {}
+      if (bookingIntent) {
+        try {
+          localStorage.setItem('gg_after_login', 'find-a-neighbor.html');
+          localStorage.setItem('gg_booking_intent', JSON.stringify({neighbour: chosenNeighbour, activities: chosenActivities, price: chosenPrice}));
+        } catch (err) {}
+      } else {
+        try { localStorage.removeItem('gg_after_login'); localStorage.removeItem('gg_booking_intent'); } catch (err) {}
+      }
       msg.textContent = data.session
-        ? 'Welcome to Granny Go! Taking you to Find a Neighbour to book...'
-        : 'Account created. Please check your email to confirm your account, then log in to book. Taking you to Find a Neighbour...';
-      setTimeout(() => { location.href = 'find-a-neighbor.html?welcome=family'; }, 1600);
+        ? (bookingIntent ? 'Welcome to Granny Go! Taking you back to Find a Neighbour...' : 'Welcome to Granny Go! Taking you to your dashboard...')
+        : (bookingIntent
+            ? 'Account created. Please check your email and tap Confirm. You will come back to Find a Neighbour with your selection saved.'
+            : 'Account created. Please check your email and tap Confirm. You will go to your family dashboard.');
+      if (data.session) {
+        setTimeout(() => { location.href = bookingIntent ? findReturn : 'account.html'; }, 1600);
+      }
     } catch (err) {
       console.error(err);
       msg.textContent = /already|registered|exists/i.test(err.message || '')

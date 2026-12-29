@@ -142,6 +142,16 @@ footer{background:#2E4A34;color:#F3F1E4;padding:24px 20px}footer a{color:#FFD278
 const SB_URL='https://hlwqarknqzombffpgvpd.supabase.co';
 const SB_KEY='sb_publishable_Yi-CeouDgzcWeujXFHTOJg_oBn78vO1';
 const AUTH_REDIRECT='https://grannygo.ca/account.html';
+const FIND_REDIRECT='https://grannygo.ca/account.html?next=find-a-neighbor.html';
+function wantsFind(){const n=new URLSearchParams(location.search).get('next');return n==='find-a-neighbor.html'||n==='find-a-neighbor'}
+function authRedirect(){return wantsFind()?FIND_REDIRECT:AUTH_REDIRECT}
+function bookingIntentParams(user){const q=new URLSearchParams(location.search);const out=new URLSearchParams();
+try{const saved=JSON.parse(localStorage.getItem('gg_booking_intent')||'null');if(saved){if(saved.neighbour)out.set('neighbour',saved.neighbour);if(saved.activities&&saved.activities.length)out.set('activities',[].concat(saved.activities).join(','));if(saved.price)out.set('price',saved.price)}}catch(e){}
+const meta=(user&&user.user_metadata)||{};
+if(q.get('neighbour'))out.set('neighbour',q.get('neighbour'));else if(!out.get('neighbour')&&meta.chosen_neighbour)out.set('neighbour',meta.chosen_neighbour);
+if(q.get('activities'))out.set('activities',q.get('activities'));else if(!out.get('activities')&&meta.chosen_activities)out.set('activities',meta.chosen_activities);
+if(q.get('price'))out.set('price',q.get('price'));else if(!out.get('price')&&meta.chosen_price)out.set('price',meta.chosen_price);
+return out}
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 let role='family',mode='login',tip=10,currentUser=null;
@@ -159,7 +169,7 @@ $('resetBtn').onclick=async()=>{const email=$('email').value.trim().toLowerCase(
 const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:AUTH_REDIRECT});
 msg($('authMsg'),error?('Sorry: '+error.message):'Check your email for a password reset link.',!error)};
 $('resendBtn').onclick=async()=>{const email=$('email').value.trim().toLowerCase();if(!email)return msg($('authMsg'),'Enter your email first, then tap Resend confirmation email.',false);
-const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:AUTH_REDIRECT}});
+const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:authRedirect()}});
 msg($('authMsg'),error?('Sorry: '+error.message):'Confirmation email resent. Please check your inbox and spam folder.',!error)};
 $('mainBtn').onclick=async()=>{
 const email=$('email').value.trim().toLowerCase(),password=$('password').value;
@@ -168,7 +178,7 @@ $('mainBtn').disabled=true;
 try{
 if(mode==='signup'){
 const src=window.GGSource?GGSource.data($('howHeard').value):{how_heard:$('howHeard').value};
-const {data,error}=await sb.auth.signUp({email,password,options:{data:{role:role,first_name:$('name').value.trim(),how_heard:src.how_heard||'',source_channel:src.channel||'',utm_source:src.utm_source||'',utm_medium:src.utm_medium||'',utm_campaign:src.utm_campaign||'',utm_content:src.utm_content||'',utm_term:src.utm_term||'',referrer:src.referrer||'',landing_page:src.landing_page||'',first_seen_at:src.first_seen_at||''},emailRedirectTo:AUTH_REDIRECT}});
+const {data,error}=await sb.auth.signUp({email,password,options:{data:{role:role,first_name:$('name').value.trim(),how_heard:src.how_heard||'',source_channel:src.channel||'',utm_source:src.utm_source||'',utm_medium:src.utm_medium||'',utm_campaign:src.utm_campaign||'',utm_content:src.utm_content||'',utm_term:src.utm_term||'',referrer:src.referrer||'',landing_page:src.landing_page||'',first_seen_at:src.first_seen_at||''},emailRedirectTo:authRedirect()}});
 if(error)throw error;
 if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){msg($('authMsg'),'This email already has a Granny Go account. Please log in instead, or tap Forgot password. One account per email, for families and Neighbours.',false)}
 else if(data.session){showDash(data.user)}else{msg($('authMsg'),'Account created. Please check your email to confirm, then log in.',true)}
@@ -178,7 +188,9 @@ if(error)throw error;showDash(data.user)}
 }catch(e){msg($('authMsg'),/already|registered|exists/i.test(e.message||'')?'This email already has a Granny Go account. Please log in instead, or tap Forgot password. One account per email, for families and Neighbours.':'Sorry: '+e.message,false)}
 $('mainBtn').disabled=false};
 function showDash(user){currentUser=user;const meta=user.user_metadata||{};const r=meta.role||role;
-try{const dest=new URLSearchParams(location.search).get('next')||localStorage.getItem('gg_after_login');localStorage.removeItem('gg_after_login');if(dest&&r==='family'&&dest.indexOf('find-a-neighbor.html')===0){location.href=dest;return}}catch(e){}
+try{const dest=new URLSearchParams(location.search).get('next')||localStorage.getItem('gg_after_login');
+if(r==='family'&&(dest==='find-a-neighbor.html'||dest==='find-a-neighbor')){const bp=bookingIntentParams(user);localStorage.removeItem('gg_after_login');localStorage.removeItem('gg_booking_intent');location.href='find-a-neighbor.html'+(bp.toString()?'?'+bp.toString():'');return}
+localStorage.removeItem('gg_after_login')}catch(e){}
 $('authCard').classList.add('hidden');
 $('familyDash').classList.toggle('hidden',r!=='family');
 $('neighbourDash').classList.toggle('hidden',r!=='neighbour');

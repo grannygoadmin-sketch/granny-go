@@ -454,7 +454,7 @@
           <div class="rate">$${est(n).toFixed(2)} estimated final price</div><div class="total">${(filters.tasks&&filters.tasks.length===1)?'2 hours of your selected activity':(filters.tasks&&filters.tasks.length>1)?filters.tasks.length+' activities, 1 hour each':'Visits from 2 hours'} · final price confirmed before booking</div>
           <div class="actions">
             <a href="family.html?neighbour=${encodeURIComponent(n.display_name)}&activities=${encodeURIComponent((filters.tasks&&filters.tasks.length?filters.tasks:(n.tasks||[])).join(','))}&price=${est(n).toFixed(2)}" class="btn btn-forest btn-small">Continue to book</a>
-            <a href="account.html?next=find-a-neighbor.html" class="btn btn-ghost btn-small">Log in to book</a>
+            <a href="account.html?next=find-a-neighbor.html&neighbour=${encodeURIComponent(n.display_name)}&activities=${encodeURIComponent((filters.tasks&&filters.tasks.length?filters.tasks:(n.tasks||[])).join(','))}&price=${est(n).toFixed(2)}" class="btn btn-ghost btn-small">Log in to book</a>
           </div>
         </div>
       </article>`;
@@ -462,8 +462,28 @@
     if (window.GGVscBadge) window.GGVscBadge.render();
   }
 
-  if (['1', 'true', 'verified'].includes(new URLSearchParams(location.search).get('vsc'))) {
+  const returnParams = new URLSearchParams(location.search);
+  if (['1', 'true', 'verified'].includes(returnParams.get('vsc'))) {
     vscVerified.checked = true;
+  }
+  const restoredActivities = (returnParams.get('activities') || '').split(',').filter(Boolean);
+  restoredActivities.forEach(a => {
+    const c = form.querySelector('input[name="task"][value="' + a.replace(/"/g, '') + '"]');
+    if (c) c.checked = true;
+  });
+  if (restoredActivities.length) updateCounts();
+  const restoredNeighbour = returnParams.get('neighbour') || '';
+  const restoredPrice = returnParams.get('price') || '';
+  if (restoredNeighbour || restoredActivities.length) {
+    thanks.innerHTML = '<strong>Welcome back. Your selection is saved:</strong> ' +
+      (restoredNeighbour ? esc(restoredNeighbour) : 'your chosen Neighbour') +
+      (restoredActivities.length ? ' · ' + esc(restoredActivities.join(', ').replace(/_/g, ' ')) : '') +
+      (restoredPrice && !Number.isNaN(Number(restoredPrice)) ? ' · estimated final price $' + Number(restoredPrice).toFixed(2) : '') +
+      '. No visit is booked yet. We will contact you before visits begin, and senior consent is completed in your family dashboard before every visit.';
+    thanks.classList.add('show');
+  } else if (returnParams.get('welcome') === 'family') {
+    thanks.textContent = 'Welcome to Granny Go! Please confirm your email, then log in to book. Before every visit, you will confirm senior consent in your family dashboard.';
+    thanks.classList.add('show');
   }
   loadNeighbors(currentFilters());
 </script>
