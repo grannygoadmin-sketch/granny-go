@@ -165,7 +165,7 @@
     for (const sk of skills) { const v = Number(f['price_'+sk].value); if (!v || v < 18) { msg.textContent = 'Please set a price of at least $18/hr for each service you ticked.'; return; } servicePrices[sk] = v; }
     if (!skills.length) { msg.textContent = 'Please tick at least one service you can offer, and set its price.'; return; }
 
-    const { error } = await sb.from('neighbor_applications').insert({
+    const application = {
       first_name: f.first_name.value.trim(),
       last_name: f.last_name.value.trim(),
       email: f.email.value.trim().toLowerCase(),
@@ -182,7 +182,9 @@
       notes: ['Service prices ($/hr): '+Object.entries(servicePrices).map(([k,v])=>k+' $'+v).join('; '),f.notes.value.trim(),'About: '+f.about.value.trim(),'Experience: '+f.experience.value.trim(),'Visit like: '+f.visit_like.value.trim(),f.wont_do.value.trim()?'Rather not do: '+f.wont_do.value.trim():'',f.video_url.value.trim()?'Video: '+f.video_url.value.trim()+' (public consent: '+(f.video_consent.checked?'yes':'no')+')':'','Travel areas: '+f.travel_areas.value.trim(),'Travel: '+f.travel_method.value,'Earliest start: '+f.earliest_start.value,'Hours/week: '+f.hours_week.value.trim(),'Experience level: '+f.experience_level.value+' ('+f.experience_years.value.trim()+' years)','Language levels: '+f.language_levels.value.trim(),f.certifications.value.trim()?'Certifications: '+f.certifications.value.trim():'','Comfortable: '+[...f.querySelectorAll('input[name=comfort]:checked')].map(c=>c.value).join(', '),'Work eligible Canada: '+f.work_eligible.value,f.reference.value.trim()?'Reference: '+f.reference.value.trim():'','VSC at sign up: '+((f.querySelector('input[name="has_vsc"]:checked')||{}).value||'not_sure'),'Safety quiz: passed','Screening agreement: yes', window.GGSource ? GGSource.line(f.how_heard.value.trim()) : ''].filter(Boolean).join('\n'),
       consent: f.consent.checked,
       has_vsc: (f.querySelector('input[name="has_vsc"]:checked')||{}).value || 'not_sure'
-    });
+    };
+    let { error } = await sb.from('neighbor_applications').insert(application);
+    if (error && /has_vsc|schema cache|column/i.test(error.message || '')) { delete application.has_vsc; ({ error } = await sb.from('neighbor_applications').insert(application)); }
 
     if (error) {
       msg.textContent = (error.code === '23505' || /duplicate|unique/i.test(error.message || ''))
