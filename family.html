@@ -56,7 +56,7 @@
 <div class="wrap">
   
   <h1>I need a companion</h1>
-  <p class="lead">Tell us a little about who the visits are for. Family and Neighbour waitlist sign-up is open in Toronto, the GTA and Vancouver. No visits yet while we finish legal, screening and payment setup. Join the waitlist first, and we will contact you before visits begin. Already signed up? <a id="lead-login" href="account.html">Log in</a>.</p>
+  <p class="lead">Tell us a little about who the visits are for. Waitlist sign-up — for yourself or your loved one, and for Neighbours — is open in Toronto, the GTA and Vancouver. No visits yet while we finish legal, screening and payment setup. Join the waitlist first, and we will contact you before visits begin. Already signed up? <a id="lead-login" href="account.html">Log in</a>.</p>
   <div class="chosen" id="chosen"></div>
 
   <form id="family-form">
@@ -92,7 +92,7 @@
         <option value="other_person">Someone else</option>
       </select>
     </label>
-    <label>Their first name (optional)
+    <label>Your or your loved one’s first name (optional)
       <input name="recipient_first_name">
     </label>
     <label>Age range of the person receiving visits
@@ -205,7 +205,7 @@
     <label>Preferred languages (optional)
       <input name="languages">
     </label>
-    <fieldset>       <legend>Which city are you or your loved one in?</legend>       <label><input type="radio" name="city" value="Toronto / GTA waitlist" required> Toronto / GTA waitlist</label>       <label><input type="radio" name="city" value="Vancouver waitlist"> Vancouver waitlist</label>     </fieldset>     <fieldset>       <legend>Would your loved one agree to a visit?</legend>       <label><input type="radio" name="visit_agreement" value="Yes, they would agree" required> Yes, they would agree</label>       <label><input type="radio" name="visit_agreement" value="Not sure yet, we need to talk first"> Not sure yet, we need to talk first</label>       <label><input type="radio" name="visit_agreement" value="I am signing up for myself"> I am signing up for myself</label>     </fieldset>     <fieldset>       <legend>Optional: Do you have a work benefit that may help pay for family support, such as a Personal Spending Account (PSA) or Wellness Spending Account (WSA)?</legend>       <label><input type="radio" name="work_benefit" value="Yes, PSA"> Yes, PSA</label>       <label><input type="radio" name="work_benefit" value="Yes, WSA"> Yes, WSA</label>       <label><input type="radio" name="work_benefit" value="No"> No</label>       <label><input type="radio" name="work_benefit" value="Not sure"> Not sure</label>     </fieldset>     <label>Which option interests you?
+    <fieldset>       <legend>Which city are you or your loved one in?</legend>       <label><input type="radio" name="city" value="Toronto / GTA waitlist" required> Toronto / GTA waitlist</label>       <label><input type="radio" name="city" value="Vancouver waitlist"> Vancouver waitlist</label>     </fieldset>     <fieldset>       <legend>Would you or your loved one agree to a companion visit?</legend>       <label><input type="radio" name="visit_agreement" value="Yes, they would agree" required> Yes, they would agree</label>       <label><input type="radio" name="visit_agreement" value="Not sure yet, we need to talk first"> Not sure yet, we need to talk first</label>       <label><input type="radio" name="visit_agreement" value="I am signing up for myself"> I am signing up for myself</label>     </fieldset>     <fieldset>       <legend>Optional: Do you have a work benefit that may help pay for family support, such as a Personal Spending Account (PSA) or Wellness Spending Account (WSA)?</legend>       <label><input type="radio" name="work_benefit" value="Yes, PSA"> Yes, PSA</label>       <label><input type="radio" name="work_benefit" value="Yes, WSA"> Yes, WSA</label>       <label><input type="radio" name="work_benefit" value="No"> No</label>       <label><input type="radio" name="work_benefit" value="Not sure"> Not sure</label>     </fieldset>     <label>Which option interests you?
       <select name="plan_interest">
         <option value="not_sure">Not sure yet</option>
         <option value="pay_as_you_go">Pay as you go</option>
@@ -227,10 +227,10 @@
     <div class="notes-box">
       <p>Please don't include medical details. We only use this information to contact you and match you safely.</p>
       <p>How pricing works: each selected activity is 1 hour at your Neighbour's price for that activity. One activity only means a 2-hour visit of that activity. You see the estimated final price before booking, and if the actual time differs, the price changes only when both you and your Neighbour approve the actual time.</p>
-      <p><strong>Senior consent comes later.</strong> Before you book a visit, you will confirm senior consent and your emergency contact in your family dashboard. No consent is needed to sign up here.</p>
+      <p><strong>Senior consent comes later.</strong> Before you book a visit, you will confirm senior consent and your emergency contact in your dashboard. No consent is needed to sign up here.</p>
     </div>
 
-    <button type="submit">Sign up as a family now</button>
+    <button type="submit">Sign up now — for yourself or your loved one</button>
     <p id="form-msg"></p>
   </form>
 </div>
@@ -268,7 +268,7 @@
     box.innerHTML = '<strong>Your chosen Neighbour:</strong> ' + chosenNeighbour.replace(/[<>&"]/g,'') +
       (chosenActivities.length ? '<br>Activities: ' + chosenActivities.join(', ').replace(/_/g,' ') : '') +
       (chosenPrice ? '<br>Estimated final price: $' + Number(chosenPrice).toFixed(2) : '') +
-      '<br>Family and Neighbour waitlist sign-up is open in Toronto, the GTA and Vancouver. No visits yet while we finish legal, screening and payment setup. Join the waitlist first, and we will contact you before visits begin.';
+      '<br>Waitlist sign-up — for yourself or your loved one, and for Neighbours — is open in Toronto, the GTA and Vancouver. No visits yet while we finish legal, screening and payment setup. Join the waitlist first, and we will contact you before visits begin.';
     box.classList.add('show');
     chosenActivities.forEach(a => { const c = form.querySelector('input[name="interests"][value="' + a + '"]'); if (c) c.checked = true; });
   }
@@ -292,7 +292,7 @@
     const hobbies = [...f.querySelectorAll('input[name="hobbies"]:checked')].map(c => c.value);
     const preferredSlots = [...f.querySelectorAll('input[name="preferred_slots"]:checked')].map(c => c.value);
     const preferredFlexible = f.querySelector('input[name="preferred_flexible"]:checked') ? 'Flexible / not sure yet' : '';
-    msg.textContent = 'Creating your family account...';
+    msg.textContent = 'Creating your account...';
     try {
       const src = window.GGSource ? GGSource.data(f.how_heard.value) : { how_heard: f.how_heard.value };
       const { data, error } = await sb.auth.signUp({
@@ -310,7 +310,7 @@
       });
       if (error) throw error;
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-        msg.innerHTML = 'This email already has a Granny Go account. Please <a href="' + (bookingIntent ? loginReturn : 'account.html') + '">log in</a> instead. One account per email, for families and Neighbours.';
+        msg.innerHTML = 'This email already has a Granny Go account. Please <a href="' + (bookingIntent ? loginReturn : 'account.html') + '">log in</a> instead. One account per email, for you and Neighbours.';
         return;
       }
       // Save the family details (duplicate request rows are fine to skip)
@@ -332,7 +332,7 @@
           f.other_help.value.trim() ? 'Other help: ' + f.other_help.value.trim() : '',
           (hobbies.length || f.hobbies_other.value.trim()) ? 'Interests and hobbies: ' + [hobbies.join(', '), f.hobbies_other.value.trim()].filter(Boolean).join(', ') : '',
           (preferredSlots.length || preferredFlexible || f.preferred_times_detail.value.trim()) ? 'Preferred days/times: ' + [preferredSlots.join(', '), preferredFlexible, f.preferred_times_detail.value.trim() ? 'Detail: ' + f.preferred_times_detail.value.trim() : ''].filter(Boolean).join(' | ') : '',
-          'How often: ' + f.frequency.value, 'Which city are you or your loved one in? ' + (f.city.value || '(not answered)'), 'Would your loved one agree to a visit? ' + (f.visit_agreement.value || '(not answered)'), f.work_benefit.value ? 'Work benefit (PSA/WSA): ' + f.work_benefit.value : '',
+          'How often: ' + f.frequency.value, 'Which city are you or your loved one in? ' + (f.city.value || '(not answered)'), 'Would you or your loved one agree to a companion visit? ' + (f.visit_agreement.value || '(not answered)'), f.work_benefit.value ? 'Work benefit (PSA/WSA): ' + f.work_benefit.value : '',
           window.GGSource ? GGSource.line(f.how_heard.value) : ('How heard: ' + f.how_heard.value)].filter(Boolean).join('\n'),
         consent: f.consent.checked
       });
@@ -349,7 +349,7 @@
         ? (bookingIntent ? 'Welcome to Granny Go! Taking you back to Find a Neighbour...' : 'Welcome to Granny Go! Taking you to your dashboard...')
         : (bookingIntent
             ? 'Account created. Please check your email and tap Confirm. You will come back to Find a Neighbour with your selection saved.'
-            : 'Account created. Please check your email and tap Confirm. You will go to your family dashboard.');
+            : 'Account created. Please check your email and tap Confirm. You will go to your dashboard.');
       if (data.session) {
         setTimeout(() => { location.href = bookingIntent ? findReturn : 'account.html'; }, 1600);
       }
