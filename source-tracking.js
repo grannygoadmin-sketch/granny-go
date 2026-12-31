@@ -47,7 +47,7 @@
     seen_at: new Date().toISOString()
   };
   touch.channel = labelFor(refHost, touch.utm_source);
-  var hasSignal = !!(touch.utm_source || touch.utm_medium || touch.utm_campaign || referrer);
+  var hasSignal = !!(touch.utm_source || touch.utm_medium || touch.utm_campaign || touch.utm_content || referrer);
   var stored = null;
   try { stored = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { stored = null; }
   if (!stored || !stored.first) {
@@ -79,7 +79,7 @@
       'utm_medium=' + (d.utm_medium || '(none)'),
       'utm_campaign=' + (d.utm_campaign || '(none)')
     ];
-    if (d.utm_content) parts.push('utm_content=' + d.utm_content);
+    parts.push('utm_content=' + (d.utm_content || '(none)'));
     if (d.utm_term) parts.push('utm_term=' + d.utm_term);
     parts.push('referrer=' + (d.referrer || '(direct)'));
     parts.push('landing_page=' + d.landing_page);
