@@ -1,5 +1,5 @@
 <!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Log in — Granny Go</title><meta name="description" content="Log in to your Granny Go family or Neighbour account.">
+<title>Log in — Granny Go</title><meta name="description" content="Log in to your Granny Go account.">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2E4A34">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -26,10 +26,10 @@ footer{background:#2E4A34;color:#F3F1E4;padding:24px 20px}footer a{color:#FFD278
 <a href="neighbor.html">Be a Neighbour</a><a href="hangout-ideas.html">Hangout Ideas</a><a href="account.html">Log in</a>
 <a class="join" href="family.html">I need a companion</a></div></header>
 <main>
-<section class="hero"><h1>Your Granny Go account</h1><p>Families select their Neighbour. Neighbours manage Hangout Ideas and see earnings and tips, all in one place.</p></section>
+<section class="hero"><h1>Your Granny Go account</h1><p>Choose a Neighbour for you or your loved one. Neighbours manage Hangout Ideas and see earnings and tips, all in one place.</p></section>
 
 <section id="authCard" class="card"><h2 id="authTitle">Log in</h2>
-<div class="toggle"><button id="tFamily" class="on" type="button">I am a family</button><button id="tNeighbour" type="button">I am a Neighbour</button></div>
+<div class="toggle"><button id="tFamily" class="on" type="button">I need a companion</button><button id="tNeighbour" type="button">I am a Neighbour</button></div>
 <div id="nameWrap" class="hidden"><label>Your first name</label><input id="name" autocomplete="given-name"></div>
 <div id="howWrap" class="hidden"><label>How did you hear about Granny Go?</label><select id="howHeard"><option value="">Choose…</option><option>Reddit</option><option>Facebook</option><option>Instagram</option><option>LinkedIn</option><option>Google search</option><option>Friend or family</option><option>Poster or flyer</option><option>Kijiji</option><option>Other</option><option>Prefer not to say</option></select></div>
 <label>Email</label><input id="email" type="email" autocomplete="email" required>
@@ -41,18 +41,18 @@ footer{background:#2E4A34;color:#F3F1E4;padding:24px 20px}footer a{color:#FFD278
 <div id="authMsg"></div></section>
 
 <section id="familyDash" class="hidden">
-<div class="card"><p class="tag">Family dashboard</p><h2 id="famWelcome">Welcome</h2><p class="muted" id="famEmail"></p>
+<div class="card"><p class="tag">Your dashboard</p><h2 id="famWelcome">Welcome</h2><p class="muted" id="famEmail"></p>
 <div class="grid">
-<div class="card"><span class="tag">Select a Neighbour</span><h3>Browse Neighbours</h3><p>Choose who feels right for your loved one. Visits from 2 hours.</p><p><a href="find-a-neighbor.html"><button class="light" type="button">Browse Neighbours</button></a></p></div>
+<div class="card"><span class="tag">Select a Neighbour</span><h3>Browse Neighbours</h3><p>Choose who feels right for you or your loved one. Visits from 2 hours.</p><p><a href="find-a-neighbor.html"><button class="light" type="button">Browse Neighbours</button></a></p></div>
 <div class="card"><span class="tag">Connect Plan</span><h3>12 hours a month</h3><p>Same Neighbour, same weekly time. From about $240/month.</p><p><a href="pricing.html"><button class="light" type="button">View pricing</button></a></p></div>
 <div class="card"><span class="tag">Account</span><h3>Log out</h3><p>Finished for now?</p><p><button class="ghost logout" type="button">Log out</button></p></div>
 </div></div>
-<div class="famTabs" role="tablist" aria-label="Family dashboard"><button id="famTabBtnDashboard" class="on" type="button" role="tab" aria-selected="true">Dashboard</button><button id="famTabBtnVisits" type="button" role="tab" aria-selected="false">My visits</button></div>
+<div class="famTabs" role="tablist" aria-label="Your dashboard"><button id="famTabBtnDashboard" class="on" type="button" role="tab" aria-selected="true">Dashboard</button><button id="famTabBtnVisits" type="button" role="tab" aria-selected="false">My visits</button></div>
 <div id="famApproveBanner" class="approveBanner hidden"><strong>How long was the visit?</strong><p>Please approve the actual visit time.</p><p><button class="primary" id="famApproveOpen" type="button">Approve actual visit time</button></p></div>
 <div id="famTabDashboard">
 <div class="grid">
 <div class="card"><p class="tag">Your visits so far</p><h3>Visits completed</h3><div class="bigNum">0</div><p class="muted">No visits yet. When your first visit is completed, it will show here.</p></div>
-<div class="card"><p class="tag">Your top Neighbours</p><h3>Top 3 Neighbours</h3><p class="muted">Your most-visited Neighbours will appear here after your first visits.</p></div>
+<div class="card"><p class="tag">Who visited you or your loved one?</p><h3>Top 3 Neighbours</h3><p class="muted">Your most-visited Neighbours — who visited you or your loved one — will appear here after your first visits.</p></div>
 <div class="card"><p class="tag">Next visit</p><h3>No visit booked yet</h3><p class="muted">Your next booked visit will show here. On the visit day, tap Start visit to generate the PIN.</p><p><button class="primary" id="famStartVisitBtn" type="button">Start visit</button></p></div>
 </div>
 <div style="background:#F3F1E4;border:2px solid #D9822B;border-radius:18px;padding:18px 20px;margin:16px 0;box-sizing:border-box;font-family:Quicksand,sans-serif;color:#2E4A34;line-height:1.6"><h2 style="margin:0 0 8px">Booking, payment, reviews and tips</h2><p style="margin:0">When you book your Neighbour for your loved one through Granny Go, you pay the visit amount through Granny Go before the visit. We hold your payment and release it to your Neighbour the day after your visit is completed and confirmed. If you cancel less than 48 hours before the visit, your Neighbour is still paid in full and no refund is given. Only after your visit is completed can you leave a star rating and review (published only with your consent) and add a tip if you wish; your tips go 100% to your Neighbour. No payment is collected on the website yet; we will confirm payment details with you by email.</p></div>
@@ -64,7 +64,7 @@ footer{background:#2E4A34;color:#F3F1E4;padding:24px 20px}footer a{color:#FFD278
 </div>
 <div id="famTabVisits" class="hidden">
 <div class="card"><h2>Visit history</h2><p class="muted">No visits yet. Your visit history will appear here.</p></div>
-<div class="card"><h2>Before every visit: senior consent</h2><p class="muted">Complete this in your family dashboard before booking each visit. Your emergency contact is saved to your account so you do not need to type it again next time — please check it is still correct.</p><form id="consentForm"><fieldset style="border:2px solid #D9822B;background:#F3F1E4;border-radius:18px;padding:18px;margin:18px 0"><legend style="font-family:'Baloo 2',cursive;color:#2E4A34;font-size:22px;padding:0 8px">Senior consent and safety</legend>
+<div class="card"><h2>Before every visit: senior consent</h2><p class="muted">Complete this in your Your dashboard before booking each visit. Your emergency contact is saved to your account so you do not need to type it again next time — please check it is still correct.</p><form id="consentForm"><fieldset style="border:2px solid #D9822B;background:#F3F1E4;border-radius:18px;padding:18px;margin:18px 0"><legend style="font-family:'Baloo 2',cursive;color:#2E4A34;font-size:22px;padding:0 8px">Senior consent and safety</legend>
 <p><strong>Who is requesting this visit?</strong></p>
 <label><input type="radio" name="a_requester" value="senior_self" required> I am the senior requesting this visit for myself.</label>
 <label><input type="radio" name="a_requester" value="for_loved_one" required> I am requesting this visit for my loved one.</label>
