@@ -205,7 +205,7 @@
     <label>Preferred languages (optional)
       <input name="languages">
     </label>
-    <label>Which option interests you?
+    <fieldset>       <legend>Which city is your loved one in?</legend>       <label><input type="radio" name="city" value="Toronto / GTA waitlist" required> Toronto / GTA waitlist</label>       <label><input type="radio" name="city" value="Vancouver waitlist"> Vancouver waitlist</label>     </fieldset>     <fieldset>       <legend>Would your loved one agree to a visit?</legend>       <label><input type="radio" name="visit_agreement" value="Yes, they would agree" required> Yes, they would agree</label>       <label><input type="radio" name="visit_agreement" value="Not sure yet, we need to talk first"> Not sure yet, we need to talk first</label>       <label><input type="radio" name="visit_agreement" value="I am signing up for myself"> I am signing up for myself</label>     </fieldset>     <fieldset>       <legend>Optional: Do you have a work benefit that may help pay for family support, such as a Personal Spending Account (PSA) or Wellness Spending Account (WSA)?</legend>       <label><input type="radio" name="work_benefit" value="Yes, PSA"> Yes, PSA</label>       <label><input type="radio" name="work_benefit" value="Yes, WSA"> Yes, WSA</label>       <label><input type="radio" name="work_benefit" value="No"> No</label>       <label><input type="radio" name="work_benefit" value="Not sure"> Not sure</label>     </fieldset>     <label>Which option interests you?
       <select name="plan_interest">
         <option value="not_sure">Not sure yet</option>
         <option value="pay_as_you_go">Pay as you go</option>
@@ -332,7 +332,7 @@
           f.other_help.value.trim() ? 'Other help: ' + f.other_help.value.trim() : '',
           (hobbies.length || f.hobbies_other.value.trim()) ? 'Interests and hobbies: ' + [hobbies.join(', '), f.hobbies_other.value.trim()].filter(Boolean).join(', ') : '',
           (preferredSlots.length || preferredFlexible || f.preferred_times_detail.value.trim()) ? 'Preferred days/times: ' + [preferredSlots.join(', '), preferredFlexible, f.preferred_times_detail.value.trim() ? 'Detail: ' + f.preferred_times_detail.value.trim() : ''].filter(Boolean).join(' | ') : '',
-          'How often: ' + f.frequency.value,
+          'How often: ' + f.frequency.value, 'Which city is your loved one in? ' + (f.city.value || '(not answered)'), 'Would your loved one agree to a visit? ' + (f.visit_agreement.value || '(not answered)'), f.work_benefit.value ? 'Work benefit (PSA/WSA): ' + f.work_benefit.value : '',
           window.GGSource ? GGSource.line(f.how_heard.value) : ('How heard: ' + f.how_heard.value)].filter(Boolean).join('\n'),
         consent: f.consent.checked
       });
