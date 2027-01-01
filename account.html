@@ -152,7 +152,7 @@ if(q.get('neighbour'))out.set('neighbour',q.get('neighbour'));else if(!out.get('
 if(q.get('activities'))out.set('activities',q.get('activities'));else if(!out.get('activities')&&meta.chosen_activities)out.set('activities',meta.chosen_activities);
 if(q.get('price'))out.set('price',q.get('price'));else if(!out.get('price')&&meta.chosen_price)out.set('price',meta.chosen_price);
 return out}
-const sb=supabase.createClient(SB_URL,SB_KEY);(async()=>{try{const pending=JSON.parse(localStorage.getItem('gg_family_request')||'null');if(pending&&pending.client_request_id&&pending.consent)await sb.from('family_requests').upsert(pending,{onConflict:'client_request_id',ignoreDuplicates:true});}catch(e){console.error(e);}})();
+const sb=supabase.createClient(SB_URL,SB_KEY);(async()=>{try{const pending=JSON.parse(localStorage.getItem('gg_family_request')||'null');if(pending&&pending.client_request_id&&pending.consent)await sb.from('family_requests').insert(pending);}catch(e){console.error(e);}})();
 const $=id=>document.getElementById(id);
 let role='family',mode='login',tip=10,currentUser=null;
 if(window.GGSource)GGSource.prefill($('howHeard'));
