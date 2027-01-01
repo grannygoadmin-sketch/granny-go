@@ -289,7 +289,7 @@
   form.querySelectorAll('input[name="interests"]').forEach(c => c.addEventListener('change', refreshHelp));
   refreshHelp();
 
-  (async function () { try { const pending = JSON.parse(localStorage.getItem('gg_family_request') || 'null'); if (pending && pending.client_request_id && pending.consent) { await sb.from('family_requests').insert(pending); } } catch (err) { console.error(err); } })();
+  (async function () { try { const pending = JSON.parse(localStorage.getItem('gg_family_request') || 'null'); if (pending && pending.client_request_id && pending.consent) { const r = await sb.from('family_requests').insert(pending); if (!r.error || r.error.code === '23505') localStorage.setItem('gg_family_request', JSON.stringify({ email: pending.email, client_request_id: pending.client_request_id, consent: false })); } } catch (err) { console.error(err); } })();
  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = form;
