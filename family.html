@@ -76,9 +76,14 @@
     <label>Phone (optional)
       <input name="phone" type="tel">
     </label>
-    <label>Neighbourhood
+    <label>Which neighbourhood are you or your loved one in?
       <input name="neighbourhood" placeholder="e.g. North York">
     </label>
+    <fieldset>
+      <legend>Which city are you or your loved one in?</legend>
+      <label><input type="radio" name="city" value="toronto_gta" required> Toronto / GTA waitlist</label>
+      <label><input type="radio" name="city" value="vancouver"> Vancouver waitlist</label>
+    </fieldset>
     <label>First 3 characters of your postal code
       <input name="postal_area" maxlength="3" placeholder="e.g. M2N">
     </label>
@@ -284,7 +289,8 @@
   form.querySelectorAll('input[name="interests"]').forEach(c => c.addEventListener('change', refreshHelp));
   refreshHelp();
 
-  form.addEventListener('submit', async (e) => {
+  (async function () { try { const pending = JSON.parse(localStorage.getItem('gg_family_request') || 'null'); if (pending && pending.client_request_id && pending.consent) { await sb.from('family_requests').upsert(pending, { onConflict: 'client_request_id', ignoreDuplicates: true }); } } catch (err) { console.error(err); } })();
+ form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = form;
     const email = f.email.value.trim().toLowerCase();
@@ -295,7 +301,13 @@
     msg.textContent = 'Creating your account...';
     try {
       const src = window.GGSource ? GGSource.data(f.how_heard.value) : { how_heard: f.how_heard.value };
-      const { data, error } = await sb.auth.signUp({
+      const savedReq = JSON.parse(localStorage.getItem('gg_family_request') || 'null');
+    const clientRequestId = (savedReq && savedReq.email === email && savedReq.client_request_id) ? savedReq.client_request_id : (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); }));
+    const familyPayload = { client_request_id: clientRequestId, first_name: f.first_name.value.trim(), last_name: f.last_name.value.trim(), email: email, phone: f.phone.value.trim(), neighbourhood: f.neighbourhood.value.trim() || chosenNeighbour || '', city: f.city.value, postal_area: f.postal_area.value.trim().toUpperCase(), postal_code: f.postal_area.value.trim().toUpperCase(), visit_for: f.visit_for.value, recipient_first_name: f.recipient_first_name.value.trim(), senior_age_range: f.senior_age_range.value, interests: interests, hobbies: hobbies, chosen_activities: chosenActivities, preferred_days_times: preferredSlots, schedule_notes: f.schedule_notes.value.trim(), frequency: f.frequency.value, languages: f.languages.value.trim(), plan_interest: f.plan_interest.value, agreement: f.agreement.value, psa_wsa: f.psa_wsa.value, how_heard: f.how_heard.value, source: src.source || '', utm_source: src.utm_source || '', utm_medium: src.utm_medium || '', utm_campaign: src.utm_campaign || '', utm_content: src.utm_content || '', utm_term: src.utm_term || '', referrer: src.referrer || '', landing_page: src.landing_page || '', notes: [f.notes.value.trim(), f.other_help.value.trim() ? 'Other help: ' + f.other_help.value.trim() : '', f.hobbies_other.value.trim() ? 'Hobbies other: ' + f.hobbies_other.value.trim() : '', preferredFlexible ? 'Preferred days/times flexible' : '', window.GGSource ? GGSource.line(f.how_heard.value) : ''].filter(Boolean).join('\n'), consent: f.consent.checked };
+    localStorage.setItem('gg_family_request', JSON.stringify(familyPayload));
+    const { error: reqError } = await sb.from('family_requests').upsert(familyPayload, { onConflict: 'client_request_id', ignoreDuplicates: true });
+    if (reqError) throw new Error('We could not save your family request, so your account was not created. Please try again. (' + reqError.message + ')');
+    const { data, error } = await sb.auth.signUp({
         email: email,
         password: f.password.value,
         options: {
@@ -313,30 +325,7 @@
         msg.innerHTML = 'This email already has a Granny Go account. Please <a href="' + (bookingIntent ? loginReturn : 'account.html') + '">log in</a> instead. One account per email, for you and Neighbours.';
         return;
       }
-      // Save the family details (duplicate request rows are fine to skip)
-      const { error: reqError } = await sb.from('family_requests').insert({
-        first_name: f.first_name.value.trim(),
-        last_name: f.last_name.value.trim(),
-        email: email,
-        phone: f.phone.value.trim(),
-        neighbourhood: f.neighbourhood.value.trim(),
-        postal_area: f.postal_area.value.trim().toUpperCase().slice(0, 3),
-        visit_for: f.visit_for.value,
-        recipient_first_name: f.recipient_first_name.value.trim(),
-        senior_age_range: f.senior_age_range.value,
-        interests: interests,
-        languages: f.languages.value.trim(),
-        plan_interest: f.plan_interest.value,
-        notes: [f.notes.value.trim(),
-          chosenNeighbour ? 'Chosen Neighbour: ' + chosenNeighbour + (chosenActivities.length ? ' | Activities: ' + chosenActivities.join(', ') : '') + (chosenPrice ? ' | Estimated final price: $' + Number(chosenPrice).toFixed(2) : '') : '',
-          f.other_help.value.trim() ? 'Other help: ' + f.other_help.value.trim() : '',
-          (hobbies.length || f.hobbies_other.value.trim()) ? 'Interests and hobbies: ' + [hobbies.join(', '), f.hobbies_other.value.trim()].filter(Boolean).join(', ') : '',
-          (preferredSlots.length || preferredFlexible || f.preferred_times_detail.value.trim()) ? 'Preferred days/times: ' + [preferredSlots.join(', '), preferredFlexible, f.preferred_times_detail.value.trim() ? 'Detail: ' + f.preferred_times_detail.value.trim() : ''].filter(Boolean).join(' | ') : '',
-          'How often: ' + f.frequency.value, 'Which city are you or your loved one in? ' + (f.city.value || '(not answered)'), 'Would you or your loved one agree to a companion visit? ' + (f.visit_agreement.value || '(not answered)'), f.work_benefit.value ? 'Work benefit (PSA/WSA): ' + f.work_benefit.value : '',
-          window.GGSource ? GGSource.line(f.how_heard.value) : ('How heard: ' + f.how_heard.value)].filter(Boolean).join('\n'),
-        consent: f.consent.checked
-      });
-      if (reqError && reqError.code !== '23505') console.error(reqError);
+      // Family request was saved before auth signup above; keep gg_family_request so a retry or confirmation/login return reuses the same client_request_id without duplicating.
       if (bookingIntent) {
         try {
           localStorage.setItem('gg_after_login', 'find-a-neighbor.html');
